@@ -748,6 +748,7 @@ de_calls <- decideTests(interactionFit, method = "global", cutoff = 1e-6) %>%
 
 # look for all genes with significant negative interaction effect and up regulation across developmental stages in KO (simple effect)
 which.flip <- de_calls %>% 
+  
   filter(dev_stage4_weeks > 0, `genotypeWT:dev_stage4_weeks` < 0) %>%
   pull(gene)
 
@@ -788,9 +789,18 @@ de_calls <- decideTests(interactionFit, method = "global", cutoff = 1e-6) %>%
   as_tibble()
 
 # genes without significant interaction effect
-which.flip <- de_calls %>% 
-  filter(dev_stage4_weeks == 0, `genotypeWT:dev_stage4_weeks` == 0) %>%
-  pull(gene)
+# 4weeks will have the same relationship with E16 regardless of genotype, so dev_stage_4weeks will be the same as genotypeWT_dev_stage_4weeks
+# alternatively, KO has the same relationship with WT regardless of dev stage
+# so genotype_WT and genotypeWT_dev_stage_4weeks are in the same direction
+which.flip <- de_calls %>%
+  filter(
+    `genotypeWT:dev_stage4_weeks` < 0,
+    (`dev_stage4_weeks` == `genotypeWT:dev_stage4_weeks`) | # 4weeks KO and 4weeks WT are DE in the same direction compared to baseline
+    (`genotypeWT` == `genotypeWT:dev_stage4_weeks`) # E16 WT and 4weeks WT are DE in the same direction compared to baseline
+    ) %>% pull(gene)
+
+# genotypeWT:dev_stage4_weeks = 0 means that there is no differential expression between this group and the baseline
+# if there is still differential expression between dev_stage4_weeks KO and baseline (E16 KO), that's still an interaction effect
 
 hits <- topTable(interactionFit, number = Inf, 
                  coef = "genotypeWT:dev_stage4_weeks") %>% 
