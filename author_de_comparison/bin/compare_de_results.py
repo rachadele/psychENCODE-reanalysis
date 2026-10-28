@@ -21,8 +21,8 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 import matplotlib.patches as mpatches
 
-from figure_style import (CLASS_COLORS, MM, TXT, cell_class, check_layout, contrast_display,
-                          ct_display)
+from figure_style import (CLASS_COLORS, MM, TXT, cell_class, check_layout, class_sort_key,
+                          contrast_display, ct_display)
 
 # author DEG CSV contrast -> our results contrast dir. Aging-schizophrenia is
 # intentionally omitted (no interaction term in our design).
@@ -49,22 +49,21 @@ def figure4_order(tsv):
 
 def plot_heatmap(pv, out_png, vmin=-1, order=None):
     """Manuscript style at final size (183 mm, as Figure 4): contrasts as rows, author cell
-    types as columns grouped by cell class, cell class bar on top, grey for untested pairs,
+    types as columns sorted by cell class (hierarchy order) then subclass, cell class bar on top, grey for untested pairs,
     horizontal colour bar and class legend below. Blocks export if the layout QA fails."""
     pv = pv.loc[[c for c in CONTRAST_ORDER if c in pv.index] + [c for c in pv.index if c not in CONTRAST_ORDER]]
     if order:  # Figure 4A order, so the two heatmaps can be read column by column
         k = lambda c: re.sub(r"[^a-z0-9]", "", c.lower())
         cols = sorted(pv.columns, key=lambda c: order.index(k(c)) if k(c) in order else len(order))
     else:
-        classes = list(CLASS_COLORS)
-        cols = sorted(pv.columns, key=lambda c: (classes.index(cell_class(c)), -np.nan_to_num(pv[c].mean(), nan=-2)))
+        cols = sorted(pv.columns, key=class_sort_key)
     pv = pv[cols]
     nrow, ncol = pv.shape
     W = 183 * MM
     left, right = 0.75, 0.1
     hm_w = W - left - right
     cell_h, bar_h, gap = 0.24, 0.17, 0.05
-    y_key, key_h = 0.08, 0.62
+    y_key, key_h = 0.08, 1.25
     y_hm = y_key + key_h + 1.25            # room for rotated tick labels and axis title
     hm_h = nrow * cell_h
     H = y_hm + hm_h + gap + bar_h + 0.1
@@ -94,12 +93,13 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None):
     b.tick_params(length=0, pad=3)
     for sp in b.spines.values():
         sp.set_visible(False)
-    lax = fig.add_axes([fx(0.05), fy(y_key), fx(4.6), fy(key_h)])
+    lax = fig.add_axes([fx(0.05), fy(y_key), fx(5.2), fy(key_h)])
     lax.axis("off")
     present = [k for k in CLASS_COLORS if any(cell_class(c) == k for c in cols)]
     lax.legend(handles=[mpatches.Patch(facecolor=CLASS_COLORS[k], label=k) for k in present]
                + [mpatches.Patch(facecolor="#D8D8D8", label="Not tested")],
-               loc="center left", ncol=3, borderaxespad=0, handlelength=1.0, handleheight=0.9,
+               title="Cell class", title_fontsize=TXT, alignment="left",
+               loc="center left", ncol=4, borderaxespad=0, handlelength=1.0, handleheight=0.9,
                columnspacing=0.9, labelspacing=0.4, handletextpad=0.4)
     cax = fig.add_axes([fx(W - right - 1.6), fy(y_key + 0.2), fx(1.5), fy(0.1)])
     cb = fig.colorbar(mesh, cax=cax, orientation="horizontal")

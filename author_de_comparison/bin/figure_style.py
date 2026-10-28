@@ -1,6 +1,8 @@
 """Manuscript figure style shared with psychENCODE-reanalysis/bin/fig_de_agreement.py (sc-manuscript
-Figure 4): final print size, text >= 10 pt, axis titles >= 12 pt, Okabe-Ito cell class palette,
+Figure 4): final print size, text >= 10 pt, axis titles >= 12 pt, colour-blind-safe cell class palette (human class level),
 and a rendered layout check (text sizes, page bounds, overlapping text)."""
+import json
+import os
 import re
 
 import matplotlib as mpl
@@ -15,10 +17,42 @@ mpl.rcParams.update({
     "axes.spines.top": False, "legend.frameon": False,
 })
 
-CLASS_COLORS = {"Excitatory": "#0072B2", "Inhibitory": "#E69F00", "Glia": "#009E73",
-                "Immune": "#CC79A7", "Vascular": "#7F7F7F"}
-_CLASS_OF = {"opc": "Glia", "astro": "Glia", "oligo": "Glia", "micro": "Immune", "immune": "Immune",
-             "endo": "Vascular", "pc": "Vascular", "smc": "Vascular", "vlmc": "Vascular"}
+# Cell class = class level of the human hierarchy (annotation-benchmark/meta/census_map_human.tsv),
+# read from the author -> pipeline class map of psychENCODE-reanalysis; same palette and order as
+# Figure 4 (fig_de_agreement.py): excitatory, inhibitory (CGE then MGE), glia, immune, vascular.
+CLASS_COLORS = {
+    "L2/3-6 IT": "#0072B2", "Deep layer non-IT": "#332288",
+    "LAMP5": "#E69F00", "VIP": "#DDCC77", "SNCG": "#999933", "PAX6": "#F0E442",
+    "PVALB": "#CC6677", "SST": "#882255", "Chandelier": "#AA4499",
+    "OPC": "#88CCEE", "Oligodendrocyte": "#44AA99", "Astrocyte": "#117733",
+    "Microglia": "#D55E00", "Immune": "#000000", "Vascular": "#8C510A",
+}
+_RA_ASSETS = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/assets"
+_CLASS_LABEL = {  # pipeline class label -> class name (as PIPELINE_TO_BENCH["class"] in reanalysis utils)
+    "astrocyte": "Astrocyte", "chandelier.pvalb.GABAergic.cortical.interneuron": "Chandelier",
+    "brain.vascular.cell": "Vascular", "vascular": "Vascular", "immune": "Immune",
+    "microglial.cell": "Microglia", "oligodendrocyte.precursor.cell": "OPC",
+    "oligodendrocyte": "Oligodendrocyte", "PAX6.GABAergic.cortical.interneuron": "PAX6",
+    "pvalb.GABAergic.cortical.interneuron": "PVALB", "sncg.GABAergic.cortical.interneuron": "SNCG",
+    "sst.GABAergic.cortical.interneuron": "SST", "vip.GABAergic.cortical.interneuron": "VIP",
+    "VIP.GABAergic.interneuron": "VIP", "deep.layer.non.IT": "Deep layer non-IT",
+    "lamp5.GABAergic.cortical.interneuron": "LAMP5",
+    "L2.3.6.intratelencephalic.projecting.glutamatergic.neuron": "L2/3-6 IT",
+}
+_SUBCLASS_LABEL = {  # pipeline subclass label -> short name, for sorting within a class
+    "L5.extratelencephalic.projecting.glutamatergic.cortical.neuron": "L5 ET",
+    "near.projecting.glutamatergic.cortical.neuron": "L5/6 NP",
+    "corticothalamic.projecting.glutamatergic.cortical.neuron": "L6 CT",
+    "L6b.glutamatergic.cortical.neuron": "L6b", "endothelial.cell": "Endothelial",
+    "pericyte": "Pericyte", "smooth.muscle.cell": "SMC", "vascular.leptomeningeal.cell": "VLMC",
+}
+
+
+def _load(name, rename):
+    m = json.load(open(os.path.join(_RA_ASSETS, name)))
+    return {_key(a): rename.get(lab, lab) for a, lab in m.items()}
+
+
 _DISPLAY = {"astro": "Astrocyte", "oligo": "Oligodendrocyte", "micro": "Microglia",
             "endo": "Endothelial", "pc": "Pericyte", "vip": "VIP", "pvalb": "PVALB", "sst": "SST",
             "sstchodl": "SST Chodl", "lamp5": "LAMP5", "lamp5lhx6": "LAMP5 LHX6", "sncg": "SNCG",
@@ -30,11 +64,18 @@ def _key(ct):
     return re.sub(r"[^a-z0-9]", "", str(ct).lower())
 
 
+_CLASS_OF = _load("author_to_pipeline_map.class.json", _CLASS_LABEL)
+_SUBCLASS_OF = _load("author_to_pipeline_map.subclass.json", _SUBCLASS_LABEL)
+
+
 def cell_class(ct):
+    return _CLASS_OF[_key(ct)]
+
+
+def class_sort_key(ct):
+    """Class in hierarchy order, then subclass, then author cell type."""
     k = _key(ct)
-    if k in _CLASS_OF:
-        return _CLASS_OF[k]
-    return "Excitatory" if k.startswith("l") and not k.startswith("lamp") else "Inhibitory"
+    return (list(CLASS_COLORS).index(_CLASS_OF[k]), _SUBCLASS_OF[k], ct_display(ct))
 
 
 def ct_display(ct):
