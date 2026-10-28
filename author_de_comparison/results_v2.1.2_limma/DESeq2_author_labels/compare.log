@@ -1,0 +1,4 @@
+[wrote] /space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/results_v2.1.2_limma/DESeq2_author_labels/de_comparison_summary.tsv  (72 rows)
+[wrote] heatmap_spearman_log2FoldChange.png
+[wrote] heatmap_spearman_signed_wald.png
+[wrote] heatmap_spearman_pvalue.png
