@@ -1,0 +1,14 @@
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+
+# large intermediate tables
+*.tsv.gz
+
+# Claude / LLM tooling — never tracked
+.claude/
+CLAUDE.md
+
+# symlink trees to our DE results (absolute paths, machine specific)
+our_results_linked/
