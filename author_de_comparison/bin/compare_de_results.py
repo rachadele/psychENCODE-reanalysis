@@ -8,6 +8,7 @@ Compares the author_submitted_true arm (our DESeq2 run on author labels) so the
 only difference is pipeline, not annotation scheme.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -17,7 +18,11 @@ from scipy.stats import spearmanr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import seaborn as sns
+import matplotlib as mpl
+import matplotlib.patches as mpatches
+
+from figure_style import (CLASS_COLORS, MM, TXT, cell_class, check_layout, contrast_display,
+                          ct_display)
 
 # author DEG CSV contrast -> our results contrast dir. Aging-schizophrenia is
 # intentionally omitted (no interaction term in our design).
@@ -29,19 +34,90 @@ CONTRAST_MAP = {
 }
 
 
+CONTRAST_ORDER = ["Schizophrenia", "Bipolar", "ASD", "Aging"]
+
+
+def plot_heatmap(pv, out_png, vmin=-1):
+    """Manuscript style at final size (183 mm, as Figure 4): contrasts as rows, author cell
+    types as columns grouped by cell class, cell class bar on top, grey for untested pairs,
+    horizontal colour bar and class legend below. Blocks export if the layout QA fails."""
+    pv = pv.loc[[c for c in CONTRAST_ORDER if c in pv.index] + [c for c in pv.index if c not in CONTRAST_ORDER]]
+    order = list(CLASS_COLORS)
+    cols = sorted(pv.columns, key=lambda c: (order.index(cell_class(c)), -np.nan_to_num(pv[c].mean(), nan=-2)))
+    pv = pv[cols]
+    nrow, ncol = pv.shape
+    W = 183 * MM
+    left, right = 0.75, 0.1
+    hm_w = W - left - right
+    cell_h, bar_h, gap = 0.24, 0.17, 0.05
+    y_key, key_h = 0.08, 0.62
+    y_hm = y_key + key_h + 1.25            # room for rotated tick labels and axis title
+    hm_h = nrow * cell_h
+    H = y_hm + hm_h + gap + bar_h + 0.1
+    fig = plt.figure(figsize=(W, H))
+    fx, fy = (lambda v: v / W), (lambda v: v / H)
+    cmap = plt.cm.RdYlBu_r.copy()
+    cmap.set_bad("#D8D8D8")
+    ax = fig.add_axes([fx(left), fy(y_hm), fx(hm_w), fy(hm_h)])
+    mesh = ax.pcolormesh(np.ma.masked_invalid(pv.values.astype(float)), cmap=cmap, vmin=vmin, vmax=1,
+                         edgecolors="white", linewidth=0.5)
+    ax.set_xlim(0, ncol); ax.set_ylim(nrow, 0)
+    ax.set_xticks(np.arange(ncol) + 0.5)
+    ax.set_xticklabels([ct_display(c) for c in cols], rotation=90, ha="right", va="center",
+                       rotation_mode="anchor")
+    ax.set_yticks(np.arange(nrow) + 0.5); ax.set_yticklabels([contrast_display(c) for c in pv.index])
+    ax.tick_params(length=0, pad=3)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_xlabel("Author cell type", labelpad=4)
+    ax.set_ylabel("Contrast")
+    b = fig.add_axes([fx(left), fy(y_hm + hm_h + gap), fx(hm_w), fy(bar_h)])
+    b.imshow(np.array([[mpl.colors.to_rgba(CLASS_COLORS[cell_class(c)]) for c in cols]]), aspect="auto",
+             extent=(0, ncol, 0, 1), interpolation="nearest")
+    for i in range(1, ncol):
+        b.axvline(i, color="white", lw=0.5)
+    b.set_xticks([]); b.set_yticks([0.5]); b.set_yticklabels(["Cell class"])
+    b.tick_params(length=0, pad=3)
+    for sp in b.spines.values():
+        sp.set_visible(False)
+    lax = fig.add_axes([fx(0.05), fy(y_key), fx(4.6), fy(key_h)])
+    lax.axis("off")
+    present = [k for k in CLASS_COLORS if any(cell_class(c) == k for c in cols)]
+    lax.legend(handles=[mpatches.Patch(facecolor=CLASS_COLORS[k], label=k) for k in present]
+               + [mpatches.Patch(facecolor="#D8D8D8", label="Not tested")],
+               loc="center left", ncol=3, borderaxespad=0, handlelength=1.0, handleheight=0.9,
+               columnspacing=0.9, labelspacing=0.4, handletextpad=0.4)
+    cax = fig.add_axes([fx(W - right - 1.6), fy(y_key + 0.2), fx(1.5), fy(0.1)])
+    cb = fig.colorbar(mesh, cax=cax, orientation="horizontal")
+    cb.set_label("Spearman ρ", fontsize=TXT, labelpad=5)
+    cax.xaxis.set_label_position("top")
+    cb.ax.tick_params(labelsize=TXT, length=2.5, width=0.6)
+    cb.set_ticks([vmin, 0, 1] if vmin < 0 else [vmin, 1])
+    cb.outline.set_linewidth(0.6)
+    qa = check_layout(fig, [ax])
+    json.dump(qa, open(os.path.splitext(out_png)[0] + "_layout_qa.json", "w"), indent=2)
+    if qa["failures"]:
+        raise RuntimeError("Figure QA failed: " + "; ".join(qa["failures"]))
+    fig.savefig(out_png, dpi=600, facecolor="white")
+    plt.close(fig)
+    return qa
+
+
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--author_degs_dir", required=True,
+    p.add_argument("--author_degs_dir",
                    help="dir with <contrast>_DEGcombined.csv files")
-    p.add_argument("--our_results_dir", required=True,
+    p.add_argument("--our_results_dir",
                    help="our DESeq2 dir: .../author_submitted_true/subclass/DESeq2/gemma")
     p.add_argument("--outdir", default="results")
     p.add_argument("--vmin", type=float, default=-1,
                    help="Lower end of the heatmap colour scale (0 when no correlation is negative)")
     p.add_argument("--title", default="Author published DE vs our DE (author_submitted_true, subclass)",
-                   help="Heatmap title")
+                   help="Unused: manuscript-style heatmaps carry no title (kept for old commands)")
     p.add_argument("--min_genes", type=int, default=10,
                    help="skip pairs with fewer shared genes")
+    p.add_argument("--replot", action="store_true",
+                   help="redraw the heatmaps from <outdir>/de_comparison_summary.tsv without recomputing")
     return p.parse_args()
 
 
@@ -59,6 +135,10 @@ def load_our(path):
 def main():
     args = parse_args()
     os.makedirs(args.outdir, exist_ok=True)
+    summary_path = os.path.join(args.outdir, "de_comparison_summary.tsv")
+    if args.replot:
+        plot_all(pd.read_csv(summary_path, sep="\t"), args)
+        return
 
     # normalized cell type -> actual directory name in our results
     our_ct_index = {
@@ -124,33 +204,22 @@ def main():
                 status="ok" if len(merged) >= args.min_genes else "too_few_genes"))
 
     res = pd.DataFrame(rows).sort_values(["author_contrast", "author_cell_type"])
-    summary_path = os.path.join(args.outdir, "de_comparison_summary.tsv")
     res.to_csv(summary_path, sep="\t", index=False)
     sys.stderr.write(f"[wrote] {summary_path}  ({len(res)} rows)\n")
+    plot_all(res, args)
 
-    # heatmaps: cell type x contrast, one per metric
+
+def plot_all(res, args):
+    """Heatmaps (contrast x cell type), one per metric, plus the pivot TSVs."""
     ok = res[res["status"] == "ok"]
-    for metric, label in [("spearman_log2FoldChange", "Spearman rho (log2FC)"),
-                          ("spearman_signed_wald", "Spearman rho (signed Wald = lfc/lfcSE)"),
-                          ("spearman_pvalue", "Spearman rho (p-value)")]:
-        if ok.empty:
-            continue
+    if ok.empty:
+        return
+    for metric in ["spearman_log2FoldChange", "spearman_signed_wald", "spearman_pvalue"]:
         pivot = ok.pivot(index="author_cell_type", columns="author_contrast", values=metric)
         pivot.to_csv(os.path.join(args.outdir, f"heatmap_{metric}.tsv"), sep="\t")
-        fig, ax = plt.subplots(figsize=(max(6, pivot.shape[1] * 1.3),
-                                        max(6, pivot.shape[0] * 0.45)))
-        sns.heatmap(pivot, cmap="RdYlBu_r", vmin=args.vmin, vmax=1,
-                    center=0 if args.vmin < 0 else None,
-                    annot=True, fmt=".2f", linewidths=0.5, linecolor="white",
-                    cbar_kws={"label": label}, ax=ax)
-        ax.set_xlabel("Contrast")
-        ax.set_ylabel("Cell type")
-        ax.set_title(args.title)
-        fig.tight_layout()
-        fig.savefig(os.path.join(args.outdir, f"heatmap_{metric}.png"), dpi=150)
-        plt.close(fig)
-        sys.stderr.write(f"[wrote] heatmap_{metric}.png\n")
-
+        png = os.path.join(args.outdir, f"heatmap_{metric}.png")
+        qa = plot_heatmap(pivot.T, png, args.vmin)
+        sys.stderr.write(f"[wrote] heatmap_{metric}.png  (layout QA: {qa['n_text']} texts, 0 failures)\n")
 
 if __name__ == "__main__":
     main()
