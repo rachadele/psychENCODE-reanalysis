@@ -41,7 +41,7 @@ in our design).
 
 ```
 bin/compare_de_results.py          # the comparison (correlation + heatmaps; --replot redraws from de_comparison_summary.tsv)
-bin/figure_style.py                # manuscript figure style (183 mm, >= 10 pt text, Figure 4 class palette, layout QA)
+bin/figure_style.py                # manuscript figure style; Figure S5: --replot --order_tsv <psychENCODE-reanalysis>/results_v2.1.2_limma/de_agreement_vs_annotation/celltype_summary.tsv; (183 mm, >= 10 pt text, Figure 4 class palette, layout QA)
 bin/wrangle_author_de_results.py   # helper: splits author DEG CSV into per-cell-type tables
 results/
     de_comparison_summary.tsv      # per contrast×cell-type: n_genes, spearman rho, status

@@ -37,13 +37,27 @@ CONTRAST_MAP = {
 CONTRAST_ORDER = ["Schizophrenia", "Bipolar", "ASD", "Aging"]
 
 
-def plot_heatmap(pv, out_png, vmin=-1):
+def figure4_order(tsv):
+    """Author cell type order of sc-manuscript Figure 4A (fig_de_agreement.py): benchmark F1 of the
+    pipeline label (descending), then pipeline label, then mean rho (descending)."""
+    t = pd.read_csv(tsv, sep="\t")
+    lab_f1 = t.groupby("pipeline_label")["benchmark_f1"].first()
+    t["lab_f1"] = t["pipeline_label"].map(lab_f1).fillna(-1)
+    t = t.sort_values(["lab_f1", "pipeline_label", "mean_rho"], ascending=[False, True, False])
+    return [re.sub(r"[^a-z0-9]", "", c.lower()) for c in t["ct_author"]]
+
+
+def plot_heatmap(pv, out_png, vmin=-1, order=None):
     """Manuscript style at final size (183 mm, as Figure 4): contrasts as rows, author cell
     types as columns grouped by cell class, cell class bar on top, grey for untested pairs,
     horizontal colour bar and class legend below. Blocks export if the layout QA fails."""
     pv = pv.loc[[c for c in CONTRAST_ORDER if c in pv.index] + [c for c in pv.index if c not in CONTRAST_ORDER]]
-    order = list(CLASS_COLORS)
-    cols = sorted(pv.columns, key=lambda c: (order.index(cell_class(c)), -np.nan_to_num(pv[c].mean(), nan=-2)))
+    if order:  # Figure 4A order, so the two heatmaps can be read column by column
+        k = lambda c: re.sub(r"[^a-z0-9]", "", c.lower())
+        cols = sorted(pv.columns, key=lambda c: order.index(k(c)) if k(c) in order else len(order))
+    else:
+        classes = list(CLASS_COLORS)
+        cols = sorted(pv.columns, key=lambda c: (classes.index(cell_class(c)), -np.nan_to_num(pv[c].mean(), nan=-2)))
     pv = pv[cols]
     nrow, ncol = pv.shape
     W = 183 * MM
@@ -116,6 +130,9 @@ def parse_args():
                    help="Unused: manuscript-style heatmaps carry no title (kept for old commands)")
     p.add_argument("--min_genes", type=int, default=10,
                    help="skip pairs with fewer shared genes")
+    p.add_argument("--order_tsv", default=None,
+                   help="celltype_summary.tsv of psychENCODE-reanalysis de_agreement_vs_annotation: "
+                        "order columns as in sc-manuscript Figure 4A")
     p.add_argument("--replot", action="store_true",
                    help="redraw the heatmaps from <outdir>/de_comparison_summary.tsv without recomputing")
     return p.parse_args()
@@ -218,7 +235,8 @@ def plot_all(res, args):
         pivot = ok.pivot(index="author_cell_type", columns="author_contrast", values=metric)
         pivot.to_csv(os.path.join(args.outdir, f"heatmap_{metric}.tsv"), sep="\t")
         png = os.path.join(args.outdir, f"heatmap_{metric}.png")
-        qa = plot_heatmap(pivot.T, png, args.vmin)
+        order = figure4_order(args.order_tsv) if args.order_tsv else None
+        qa = plot_heatmap(pivot.T, png, args.vmin, order)
         sys.stderr.write(f"[wrote] heatmap_{metric}.png  (layout QA: {qa['n_text']} texts, 0 failures)\n")
 
 if __name__ == "__main__":
