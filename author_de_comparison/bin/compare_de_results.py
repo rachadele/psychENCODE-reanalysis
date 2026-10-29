@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 import matplotlib.patches as mpatches
 
-from figure_style import (CLASS_COLORS, MM, TXT, cell_class, check_layout, class_sort_key,
+from figure_style import (CLASS_COLORS, EDGE, MM, TXT, cell_class, check_layout, class_sort_key,
                           contrast_display, ct_display)
 
 # author DEG CSV contrast -> our results contrast dir. Aging-schizophrenia is
@@ -88,7 +88,8 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None):
     b.imshow(np.array([[mpl.colors.to_rgba(CLASS_COLORS[cell_class(c)]) for c in cols]]), aspect="auto",
              extent=(0, ncol, 0, 1), interpolation="nearest")
     for i in range(1, ncol):
-        b.axvline(i, color="white", lw=0.5)
+        b.axvline(i, color=EDGE, lw=0.5)
+    b.add_patch(mpatches.Rectangle((0, 0), ncol, 1, fill=False, edgecolor=EDGE, lw=0.5, clip_on=False))
     b.set_xticks([]); b.set_yticks([0.5]); b.set_yticklabels(["Cell class"])
     b.tick_params(length=0, pad=3)
     for sp in b.spines.values():
@@ -96,8 +97,8 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None):
     lax = fig.add_axes([fx(0.05), fy(y_key), fx(5.2), fy(key_h)])
     lax.axis("off")
     present = [k for k in CLASS_COLORS if any(cell_class(c) == k for c in cols)]
-    lax.legend(handles=[mpatches.Patch(facecolor=CLASS_COLORS[k], label=k) for k in present]
-               + [mpatches.Patch(facecolor="#D8D8D8", label="Not tested")],
+    lax.legend(handles=[mpatches.Patch(facecolor=CLASS_COLORS[k], edgecolor=EDGE, lw=0.5, label=k) for k in present]
+               + [mpatches.Patch(facecolor="#D8D8D8", edgecolor=EDGE, lw=0.5, label="Not tested")],
                title="Cell class", title_fontsize=TXT, alignment="left",
                loc="center left", ncol=4, borderaxespad=0, handlelength=1.0, handleheight=0.9,
                columnspacing=0.9, labelspacing=0.4, handletextpad=0.4)

@@ -1,5 +1,5 @@
 """Manuscript figure style shared with psychENCODE-reanalysis/bin/fig_de_agreement.py (sc-manuscript
-Figure 4): final print size, text >= 10 pt, axis titles >= 12 pt, colour-blind-safe cell class palette (human class level),
+Figure 4): final print size, text >= 10 pt, axis titles >= 12 pt, cell class colours from the shared manuscript palette (human class level),
 and a rendered layout check (text sizes, page bounds, overlapping text)."""
 import json
 import os
@@ -18,15 +18,25 @@ mpl.rcParams.update({
 })
 
 # Cell class = class level of the human hierarchy (annotation-benchmark/meta/census_map_human.tsv),
-# read from the author -> pipeline class map of psychENCODE-reanalysis; same palette and order as
-# Figure 4 (fig_de_agreement.py): excitatory, inhibitory (CGE then MGE), glia, immune, vascular.
-CLASS_COLORS = {
-    "L2/3-6 IT": "#0072B2", "Deep layer non-IT": "#332288",
-    "LAMP5": "#E69F00", "VIP": "#DDCC77", "SNCG": "#999933", "PAX6": "#F0E442",
-    "PVALB": "#CC6677", "SST": "#882255", "Chandelier": "#AA4499",
-    "OPC": "#88CCEE", "Oligodendrocyte": "#44AA99", "Astrocyte": "#117733",
-    "Microglia": "#D55E00", "Immune": "#000000", "Vascular": "#8C510A",
-}
+# read from the author -> pipeline class map of psychENCODE-reanalysis; same order as Figure 4
+# (fig_de_agreement.py): excitatory, inhibitory (CGE then MGE), glia, immune, vascular. Colours come
+# from the shared sc-manuscript palette (one TSV for every figure; MANUSCRIPT_PALETTE overrides the
+# path), checked for colour-vision deficiencies by benchmark-post-hoc/palette_cvd_check.py.
+PALETTE_TSV = os.environ.get("MANUSCRIPT_PALETTE",
+                             "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/manuscript_palette.tsv")
+CLASS_ORDER = ["L2/3-6 IT", "Deep layer non-IT", "LAMP5", "VIP", "SNCG", "PAX6", "PVALB", "SST",
+               "Chandelier", "OPC", "Oligodendrocyte", "Astrocyte", "Microglia", "Immune", "Vascular"]
+
+
+def _class_colors():
+    import csv
+    pal = {r["label"].lower(): r["hex"] for r in csv.DictReader(open(PALETTE_TSV), delimiter="\t")
+           if r["level"] == "class"}
+    return {k: pal[k.lower()] for k in CLASS_ORDER}
+
+
+CLASS_COLORS = _class_colors()
+EDGE = "0.35"  # outline so the lightest class shades separate from white
 _RA_ASSETS = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/assets"
 _CLASS_LABEL = {  # pipeline class label -> class name (as PIPELINE_TO_BENCH["class"] in reanalysis utils)
     "astrocyte": "Astrocyte", "chandelier.pvalb.GABAergic.cortical.interneuron": "Chandelier",

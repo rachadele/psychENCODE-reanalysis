@@ -41,7 +41,7 @@ in our design).
 
 ```
 bin/compare_de_results.py          # the comparison (correlation + heatmaps; --replot redraws from de_comparison_summary.tsv)
-bin/figure_style.py                # manuscript figure style; Figure S6: --replot (columns by cell class, then subclass; reads the class map in psychENCODE-reanalysis/assets); (183 mm, >= 10 pt text, Figure 4 class-level palette, layout QA)
+bin/figure_style.py                # manuscript figure style; Figure S6: --replot (columns by cell class, then subclass; reads the class map in psychENCODE-reanalysis/assets); (183 mm, >= 10 pt text, class colours from benchmark-post-hoc/manuscript_palette.tsv, layout QA)
 bin/wrangle_author_de_results.py   # helper: splits author DEG CSV into per-cell-type tables
 results/
     de_comparison_summary.tsv      # per contrast×cell-type: n_genes, spearman rho, status
