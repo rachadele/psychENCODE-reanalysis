@@ -43,12 +43,13 @@ CONTRAST_ORDER = ["Schizophrenia", "Bipolar", "ASD", "Aging"]
 
 
 def figure4_order(tsv):
-    """Author cell type order of sc-manuscript Figure 4A (fig_de_agreement.py): benchmark F1 of the
-    pipeline label (descending), then pipeline label, then mean rho (descending)."""
+    """Author cell type order of sc-manuscript Figure 4A (fig_de_agreement.py): mean cohort F1 of the
+    author types sharing a pipeline label (descending), then pipeline label, then cohort F1 (descending).
+    Cohort F1 is the f1 column (per-sample F1 over the DE donors, celltype_f1_cells.tsv)."""
     t = pd.read_csv(tsv, sep="\t")
-    lab_f1 = t.groupby("pipeline_label")["benchmark_f1"].first()
+    lab_f1 = t.groupby("pipeline_label")["f1"].mean()
     t["lab_f1"] = t["pipeline_label"].map(lab_f1).fillna(-1)
-    t = t.sort_values(["lab_f1", "pipeline_label", "mean_rho"], ascending=[False, True, False])
+    t = t.sort_values(["lab_f1", "pipeline_label", "f1"], ascending=[False, True, False])
     return [re.sub(r"[^a-z0-9]", "", c.lower()) for c in t["ct_author"]]
 
 
