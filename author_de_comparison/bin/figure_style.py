@@ -6,6 +6,8 @@ import os
 import re
 
 import matplotlib as mpl
+import matplotlib.patches as mpatches
+import numpy as np
 
 TXT, AX, LET = 10, 12, 14
 MM = 1 / 25.4
@@ -97,6 +99,64 @@ def ct_display(ct):
 
 def contrast_display(c):
     return _CONTRAST.get(c, c)
+
+
+# Matched vs mismatched cell type pairs (benchmark-post-hoc/de_permutation_null). One row per arm:
+# density of per-pair rho for matched pairs above the baseline, for mismatched pairs (other cell
+# types, same contrast) below it, a tick at each per-pair mean and a red bar at the permutation
+# null of the matched mean (mean +/- SD). Same drawing as psychENCODE-reanalysis/bin/fig_de_agreement.py (Figure 4E).
+MATCH_C, MISMATCH_C, NULL_C = "0.45", "0.78", "#C0392B"
+
+
+def load_null(null_dir, test, arms):
+    """[(arm, matched rho, mismatched rho, summary row)] from pairs.tsv and null_summary.tsv,
+    checking that the per-pair means equal the summary."""
+    import pandas as pd
+    pairs = pd.read_csv(os.path.join(null_dir, "pairs.tsv"), sep="\t")
+    summ = pd.read_csv(os.path.join(null_dir, "null_summary.tsv"), sep="\t")
+    out = []
+    for arm in arms:
+        p = pairs[(pairs["test"] == test) & (pairs["arm"] == arm)]
+        s = summ[(summ["test"] == test) & (summ["arm"] == arm) & (summ["null"] == "mismatched_celltype")].iloc[0]
+        m, mm = p.loc[p["matched"], "rho"].values, p.loc[~p["matched"], "rho"].values
+        assert len(m) == s["n_pairs"] and len(mm) == s["n_mismatched_pairs"]
+        assert abs(m.mean() - s["observed_mean"]) < 1e-5 and abs(mm.mean() - s["mismatched_pair_mean"]) < 1e-5
+        out.append((arm, m, mm, s))
+    return out
+
+
+def null_density_rows(ax, rows, labels, half=0.42):
+    """rows from load_null; labels: y tick label per row (top to bottom). Returns the x range of the densities."""
+    from scipy.stats import gaussian_kde
+    lo = min(min(r[1].min(), r[2].min()) for r in rows)
+    hi = max(max(r[1].max(), r[2].max()) for r in rows)
+    xs = np.linspace(lo - 0.05, min(hi + 0.05, 1.0), 400)  # tails past the data, never past rho = 1
+    for i, (_, m, mm, s) in enumerate(rows):
+        y0 = -i
+        for v, sign, c in ((m, 1, MATCH_C), (mm, -1, MISMATCH_C)):
+            d = gaussian_kde(v)(xs)
+            d = d / d.max() * half
+            ax.fill_between(xs, y0, y0 + sign * d, color=c, lw=0, zorder=2)
+            mu = v.mean()
+            ax.plot([mu, mu], [y0, y0 + sign * half * 1.05], color="black", lw=1.2, zorder=3)
+            ax.text(mu, y0 + sign * half * 1.08, f"{mu:.2f}", ha="center",
+                    va="bottom" if sign > 0 else "top", fontsize=TXT, zorder=4)
+        nm, ns = s["null_mean"], s["null_sd"]
+        ax.add_patch(mpatches.Rectangle((nm - max(ns, 0.006), y0 - half * 0.55), 2 * max(ns, 0.006), half * 1.1,
+                                        color=NULL_C, lw=0, zorder=5))
+        ax.axhline(y0, color="0.5", lw=0.6, zorder=1)
+    ax.set_yticks([-i for i in range(len(rows))])
+    ax.set_yticklabels(labels)
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(-(len(rows) - 1) - half * 1.6, half * 1.6)
+    return xs[0], xs[-1]
+
+
+def null_legend_handles():
+    return [mpatches.Patch(color=MATCH_C, label="Matched"),
+            mpatches.Patch(color=MISMATCH_C, label="Mismatched"),
+            mpatches.Patch(color=NULL_C, label="Null of matched mean")]
 
 
 def check_layout(fig, title_axes):

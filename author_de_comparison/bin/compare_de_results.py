@@ -21,8 +21,12 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 import matplotlib.patches as mpatches
 
-from figure_style import (CLASS_COLORS, EDGE, MM, TXT, cell_class, check_layout, class_sort_key,
-                          contrast_display, ct_display)
+from figure_style import (CLASS_COLORS, EDGE, LET, MM, TXT, cell_class, check_layout, class_sort_key,
+                          contrast_display, ct_display, load_null, null_density_rows, null_legend_handles)
+
+# panel B of the signed Wald figure (sc-manuscript Figure S7): the three arms of de_permutation_null
+NULL_ARMS = [("author_labels", "Author\nlabels"), ("pipeline_subclass", "Pipeline\nsubclass"),
+             ("pipeline_class", "Pipeline\nclass")]
 
 # author DEG CSV contrast -> our results contrast dir. Aging-schizophrenia is
 # intentionally omitted (no interaction term in our design).
@@ -47,10 +51,12 @@ def figure4_order(tsv):
     return [re.sub(r"[^a-z0-9]", "", c.lower()) for c in t["ct_author"]]
 
 
-def plot_heatmap(pv, out_png, vmin=-1, order=None):
+def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     """Manuscript style at final size (183 mm, as Figure 4): contrasts as rows, author cell
     types as columns sorted by cell class (hierarchy order) then subclass, cell class bar on top, grey for untested pairs,
-    horizontal colour bar and class legend below. Blocks export if the layout QA fails."""
+    horizontal colour bar and class legend below. With null_rows (load_null output), adds panel B
+    below: per-pair rho of matched vs mismatched cell types for each arm, with the permutation null
+    of the matched mean. Blocks export if the layout QA fails."""
     pv = pv.loc[[c for c in CONTRAST_ORDER if c in pv.index] + [c for c in pv.index if c not in CONTRAST_ORDER]]
     if order:  # Figure 4A order, so the two heatmaps can be read column by column
         k = lambda c: re.sub(r"[^a-z0-9]", "", c.lower())
@@ -63,10 +69,11 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None):
     left, right = 0.75, 0.1
     hm_w = W - left - right
     cell_h, bar_h, gap = 0.24, 0.17, 0.05
-    y_key, key_h = 0.08, 1.25
+    y_nb, nb_h = 0.62, 2.3                 # panel B (only with null_rows)
+    y_key, key_h = (y_nb + nb_h + 0.5 if null_rows else 0.08), 1.25
     y_hm = y_key + key_h + 1.25            # room for rotated tick labels and axis title
     hm_h = nrow * cell_h
-    H = y_hm + hm_h + gap + bar_h + 0.1
+    H = y_hm + hm_h + gap + bar_h + (0.35 if null_rows else 0.1)
     fig = plt.figure(figsize=(W, H))
     fx, fy = (lambda v: v / W), (lambda v: v / H)
     cmap = plt.cm.RdYlBu_r.copy()
@@ -109,7 +116,21 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None):
     cb.ax.tick_params(labelsize=TXT, length=2.5, width=0.6)
     cb.set_ticks([vmin, 0, 1] if vmin < 0 else [vmin, 1])
     cb.outline.set_linewidth(0.6)
-    qa = check_layout(fig, [ax])
+    title_axes = [ax]
+    if null_rows:
+        nb = fig.add_axes([fx(left), fy(y_nb), fx(hm_w - 0.15), fy(nb_h)])
+        lo, hi = null_density_rows(nb, null_rows, [lab for _, lab in NULL_ARMS])
+        nb.set_xlim(lo, hi)
+        nb.set_xlabel("Spearman ρ per cell type and contrast pair")
+        pe = max(r[3]["empirical_p"] for r in null_rows)
+        h = null_legend_handles()
+        h[2].set_label("Null of matched mean (" + (f"p = {pe:.2g}" if pe >= 0.001 else "p < 0.001") + " in each arm)")
+        nb.legend(handles=h, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=3, borderaxespad=0.2,
+                  handlelength=1.0, handleheight=0.9, columnspacing=0.9, handletextpad=0.4)
+        fig.text(fx(0.03), fy(H - 0.03), "A", fontsize=LET, fontweight="bold", va="top")
+        fig.text(fx(0.03), fy(y_nb + nb_h + 0.42), "B", fontsize=LET, fontweight="bold", va="top")
+        title_axes.append(nb)
+    qa = check_layout(fig, title_axes)
     json.dump(qa, open(os.path.splitext(out_png)[0] + "_layout_qa.json", "w"), indent=2)
     if qa["failures"]:
         raise RuntimeError("Figure QA failed: " + "; ".join(qa["failures"]))
@@ -134,6 +155,9 @@ def parse_args():
     p.add_argument("--order_tsv", default=None,
                    help="celltype_summary.tsv of psychENCODE-reanalysis de_agreement_vs_annotation: "
                         "order columns as in sc-manuscript Figure 4A")
+    p.add_argument("--null_dir", default=None,
+                   help="benchmark-post-hoc/de_permutation_null: add panel B (matched vs mismatched pairs) "
+                        "to the signed Wald heatmap")
     p.add_argument("--replot", action="store_true",
                    help="redraw the heatmaps from <outdir>/de_comparison_summary.tsv without recomputing")
     return p.parse_args()
@@ -237,7 +261,10 @@ def plot_all(res, args):
         pivot.to_csv(os.path.join(args.outdir, f"heatmap_{metric}.tsv"), sep="\t")
         png = os.path.join(args.outdir, f"heatmap_{metric}.png")
         order = figure4_order(args.order_tsv) if args.order_tsv else None
-        qa = plot_heatmap(pivot.T, png, args.vmin, order)
+        null_rows = None
+        if args.null_dir and metric == "spearman_signed_wald":
+            null_rows = load_null(args.null_dir, "published", [a for a, _ in NULL_ARMS])
+        qa = plot_heatmap(pivot.T, png, args.vmin, order, null_rows)
         sys.stderr.write(f"[wrote] heatmap_{metric}.png  (layout QA: {qa['n_text']} texts, 0 failures)\n")
 
 if __name__ == "__main__":
