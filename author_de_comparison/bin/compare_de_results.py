@@ -52,12 +52,25 @@ def figure4_order(tsv):
     return [re.sub(r"[^a-z0-9]", "", c.lower()) for c in t["ct_author"]]
 
 
-def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
+def load_f1(subclass_tsv, class_tsv):
+    """Annotation F1 of the pipeline labels per author type (de_donors rule, DE_AGREEMENT_DECISIONS.md:
+    plain mean of per-sample F1 over the donors in the DE). Returns {level: {key: f1}} with
+    key = lower-case alphanumeric author type."""
+    out = {}
+    for level, path in [("Subclass", subclass_tsv), ("Class", class_tsv)]:
+        t = pd.read_csv(path, sep="\t")
+        t = t[t["scheme"] == "author"]
+        out[level] = {re.sub(r"[^a-z0-9]", "", c.lower()): v for c, v in zip(t["celltype"], t["f1"])}
+    return out
+
+
+def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None):
     """Manuscript style at final size (183 mm, as Figure 4): contrasts as rows, author cell
     types as columns sorted by cell class (hierarchy order) then subclass, cell class bar on top, grey for untested pairs,
     horizontal colour bar and class legend below. With null_rows (load_null output), adds panel B
     below: per-pair rho of matched vs mismatched cell types for each arm, with the permutation null
-    of the matched mean. Blocks export if the layout QA fails."""
+    of the matched mean. With f1 (load_f1 output), adds subclass and class F1 bars above the cell
+    class bar (YlOrRd scale of Figure 4A). Blocks export if the layout QA fails."""
     pv = pv.loc[[c for c in CONTRAST_ORDER if c in pv.index] + [c for c in pv.index if c not in CONTRAST_ORDER]]
     if order:  # Figure 4A order, so the two heatmaps can be read column by column
         k = lambda c: re.sub(r"[^a-z0-9]", "", c.lower())
@@ -67,7 +80,7 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     pv = pv[cols]
     nrow, ncol = pv.shape
     W = 183 * MM
-    left, right = 0.75, 0.1
+    left, right = (1.0 if f1 else 0.75), 0.1   # wider margin for the "Subclass F1" label
     hm_w = W - left - right
     cell_h, bar_h, gap = 0.24, 0.17, 0.05
     br_h = 0.30                            # brackets over pooled author types, as Figure 4A
@@ -75,7 +88,9 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     y_key, key_h = (y_nb + nb_h + 0.75 if null_rows else 0.08), 1.25
     y_hm = y_key + key_h + 1.25            # room for rotated tick labels and axis title
     hm_h = nrow * cell_h
-    H = y_hm + hm_h + gap + bar_h + gap + br_h + (0.35 if null_rows else 0.1)
+    f1_levels = list(f1) if f1 else []
+    nbar = 1 + len(f1_levels)
+    H = y_hm + hm_h + nbar * (gap + bar_h) + gap + br_h + (0.35 if null_rows else 0.1)
     fig = plt.figure(figsize=(W, H))
     fx, fy = (lambda v: v / W), (lambda v: v / H)
     cmap = plt.cm.RdYlBu_r.copy()
@@ -103,8 +118,25 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     b.tick_params(length=0, pad=3)
     for sp in b.spines.values():
         sp.set_visible(False)
+    # annotation F1 bars (code and colour scale of the Figure 4A F1 bars, fig_de_agreement.py)
+    if f1:
+        k_ = lambda c: re.sub(r"[^a-z0-9]", "", c.lower())
+        vals = [v for d in f1.values() for v in d.values()]
+        f1_lo = min(0.3, np.floor(np.nanmin(vals) * 10) / 10)
+        f1_cmap, f1_norm = plt.cm.YlOrRd, mpl.colors.Normalize(f1_lo, 1.0)
+        for n, lev in enumerate(f1_levels, start=1):
+            fb = fig.add_axes([fx(left), fy(y_hm + hm_h + n * (gap + bar_h)), fx(hm_w), fy(bar_h)])
+            v = [f1[lev].get(k_(c), np.nan) for c in cols]
+            fb.imshow(np.array([[f1_cmap(f1_norm(x)) if not np.isnan(x) else (0.85, 0.85, 0.85, 1) for x in v]]),
+                      aspect="auto", extent=(0, ncol, 0, 1), interpolation="nearest")
+            for i in range(1, ncol):
+                fb.axvline(i, color="white", lw=0.5)
+            fb.set_xticks([]); fb.set_yticks([0.5]); fb.set_yticklabels([f"{lev} F1"])
+            fb.tick_params(length=0, pad=3)
+            for sp in fb.spines.values():
+                sp.set_visible(False)
     # brackets over author types pooled into one pipeline label (code and style of Figure 4A)
-    bax = fig.add_axes([fx(left), fy(y_hm + hm_h + gap + bar_h + gap), fx(hm_w), fy(br_h)])
+    bax = fig.add_axes([fx(left), fy(y_hm + hm_h + nbar * (gap + bar_h) + gap), fx(hm_w), fy(br_h)])
     bax.set_xlim(0, ncol); bax.set_ylim(0, 1); bax.axis("off")
     pool = [pooled_label(c) for c in cols]
     i = 0
@@ -124,13 +156,18 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
                title="Cell class", title_fontsize=TXT, alignment="left",
                loc="center left", ncol=4, borderaxespad=0, handlelength=1.0, handleheight=0.9,
                columnspacing=0.9, labelspacing=0.4, handletextpad=0.4)
-    cax = fig.add_axes([fx(W - right - 1.6), fy(y_key + 0.2), fx(1.5), fy(0.1)])
-    cb = fig.colorbar(mesh, cax=cax, orientation="horizontal")
-    cb.set_label("Spearman ρ", fontsize=TXT, labelpad=5)
-    cax.xaxis.set_label_position("top")
-    cb.ax.tick_params(labelsize=TXT, length=2.5, width=0.6)
-    cb.set_ticks([vmin, 0, 1] if vmin < 0 else [vmin, 1])
-    cb.outline.set_linewidth(0.6)
+    scales = [(mesh, "Spearman ρ", [vmin, 0, 1] if vmin < 0 else [vmin, 1])]
+    if f1:
+        scales.append((mpl.cm.ScalarMappable(f1_norm, f1_cmap), "Annotation F1", [f1_lo, 1.0]))
+    for n, (sm, lab, ticks) in enumerate(scales):  # stacked in the right column, beside the class legend
+        cy0 = y_key + 0.2 + (len(scales) - 1 - n) * 0.62
+        cax = fig.add_axes([fx(W - right - 1.6), fy(cy0), fx(1.5), fy(0.1)])
+        cb = fig.colorbar(sm, cax=cax, orientation="horizontal")
+        cb.set_label(lab, fontsize=TXT, labelpad=5)
+        cax.xaxis.set_label_position("top")
+        cb.ax.tick_params(labelsize=TXT, length=2.5, width=0.6)
+        cb.set_ticks(ticks)
+        cb.outline.set_linewidth(0.6)
     title_axes = [ax]
     if null_rows:
         nb = fig.add_axes([fx(left), fy(y_nb), fx(hm_w), fy(nb_h)])
@@ -172,6 +209,12 @@ def parse_args():
     p.add_argument("--null_dir", default=None,
                    help="benchmark-post-hoc/de_permutation_null: add panel B (matched vs mismatched pairs) "
                         "to the signed Wald heatmap")
+    p.add_argument("--f1_tsv", default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/"
+                   "results_v2.1.2_limma/de_agreement_vs_annotation/celltype_f1_cells.tsv",
+                   help="subclass annotation F1 per author type (celltype_f1_cells.tsv, scheme author)")
+    p.add_argument("--class_f1_tsv", default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/"
+                   "results_v2.1.2_limma/de_agreement_vs_annotation/celltype_f1_cells_class.tsv",
+                   help="class annotation F1 per author type (class_f1_de_donors.py)")
     p.add_argument("--replot", action="store_true",
                    help="redraw the heatmaps from <outdir>/de_comparison_summary.tsv without recomputing")
     return p.parse_args()
@@ -278,7 +321,8 @@ def plot_all(res, args):
         null_rows = None
         if args.null_dir and metric == "spearman_signed_wald":
             null_rows = load_null(args.null_dir, "published", [a for a, _ in NULL_ARMS])
-        qa = plot_heatmap(pivot.T, png, args.vmin, order, null_rows)
+        f1 = load_f1(args.f1_tsv, args.class_f1_tsv) if metric == "spearman_signed_wald" else None
+        qa = plot_heatmap(pivot.T, png, args.vmin, order, null_rows, f1)
         sys.stderr.write(f"[wrote] heatmap_{metric}.png  (layout QA: {qa['n_text']} texts, 0 failures)\n")
 
 if __name__ == "__main__":
