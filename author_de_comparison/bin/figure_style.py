@@ -84,6 +84,20 @@ def cell_class(ct):
     return _CLASS_OF[_key(ct)]
 
 
+# Author types pooled into one pipeline subclass label (several author types share it in
+# author_to_pipeline_map.subclass.json), as the brackets of Figure 4A (fig_de_agreement.py).
+_N_AUTHOR = {}
+for _lab in _SUBCLASS_OF.values():
+    _N_AUTHOR[_lab] = _N_AUTHOR.get(_lab, 0) + 1
+
+
+def pooled_label(ct):
+    """Display name of the pipeline subclass label that pools this author type with others
+    (e.g. L2/3-6 IT), or None when the label is one to one."""
+    lab = _SUBCLASS_OF[_key(ct)]
+    return _CLASS_LABEL.get(lab, lab) if _N_AUTHOR[lab] > 1 else None
+
+
 def class_sort_key(ct):
     """Class in hierarchy order, then subclass, then author cell type."""
     k = _key(ct)

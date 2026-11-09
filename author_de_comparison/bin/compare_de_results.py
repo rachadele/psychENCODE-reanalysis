@@ -22,7 +22,7 @@ import matplotlib as mpl
 import matplotlib.patches as mpatches
 
 from figure_style import (CLASS_COLORS, EDGE, LET, MM, TXT, cell_class, check_layout, class_sort_key,
-                          contrast_display, ct_display, load_null, null_density_rows, null_legend,
+                          contrast_display, ct_display, load_null, pooled_label, null_density_rows, null_legend,
                           null_legend_handles)
 
 # panel B of the signed Wald figure (sc-manuscript Figure S7): the three arms of de_permutation_null
@@ -70,11 +70,12 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     left, right = 0.75, 0.1
     hm_w = W - left - right
     cell_h, bar_h, gap = 0.24, 0.17, 0.05
+    br_h = 0.30                            # brackets over pooled author types, as Figure 4A
     y_nb, nb_h = 0.62, 2.3                 # panel B (only with null_rows)
     y_key, key_h = (y_nb + nb_h + 0.75 if null_rows else 0.08), 1.25
     y_hm = y_key + key_h + 1.25            # room for rotated tick labels and axis title
     hm_h = nrow * cell_h
-    H = y_hm + hm_h + gap + bar_h + (0.35 if null_rows else 0.1)
+    H = y_hm + hm_h + gap + bar_h + gap + br_h + (0.35 if null_rows else 0.1)
     fig = plt.figure(figsize=(W, H))
     fx, fy = (lambda v: v / W), (lambda v: v / H)
     cmap = plt.cm.RdYlBu_r.copy()
@@ -102,6 +103,19 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     b.tick_params(length=0, pad=3)
     for sp in b.spines.values():
         sp.set_visible(False)
+    # brackets over author types pooled into one pipeline label (code and style of Figure 4A)
+    bax = fig.add_axes([fx(left), fy(y_hm + hm_h + gap + bar_h + gap), fx(hm_w), fy(br_h)])
+    bax.set_xlim(0, ncol); bax.set_ylim(0, 1); bax.axis("off")
+    pool = [pooled_label(c) for c in cols]
+    i = 0
+    while i < ncol:
+        j = i
+        while j + 1 < ncol and pool[i] is not None and pool[j + 1] == pool[i]:
+            j += 1
+        if j > i:
+            bax.plot([i + 0.15, i + 0.15, j + 0.85, j + 0.85], [0.05, 0.25, 0.25, 0.05], color="0.25", lw=0.8)
+            bax.text((i + j + 1) / 2, 0.32, pool[i], ha="center", va="bottom")
+        i = j + 1
     lax = fig.add_axes([fx(0.05), fy(y_key), fx(5.2), fy(key_h)])
     lax.axis("off")
     present = [k for k in CLASS_COLORS if any(cell_class(c) == k for c in cols)]
