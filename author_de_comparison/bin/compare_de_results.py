@@ -22,7 +22,8 @@ import matplotlib as mpl
 import matplotlib.patches as mpatches
 
 from figure_style import (CLASS_COLORS, EDGE, LET, MM, TXT, cell_class, check_layout, class_sort_key,
-                          contrast_display, ct_display, load_null, null_density_rows, null_legend_handles)
+                          contrast_display, ct_display, load_null, null_density_rows, null_legend,
+                          null_legend_handles)
 
 # panel B of the signed Wald figure (sc-manuscript Figure S7): the three arms of de_permutation_null
 NULL_ARMS = [("author_labels", "Author\nlabels"), ("pipeline_subclass", "Pipeline\nsubclass"),
@@ -70,7 +71,7 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     hm_w = W - left - right
     cell_h, bar_h, gap = 0.24, 0.17, 0.05
     y_nb, nb_h = 0.62, 2.3                 # panel B (only with null_rows)
-    y_key, key_h = (y_nb + nb_h + 0.5 if null_rows else 0.08), 1.25
+    y_key, key_h = (y_nb + nb_h + 0.75 if null_rows else 0.08), 1.25
     y_hm = y_key + key_h + 1.25            # room for rotated tick labels and axis title
     hm_h = nrow * cell_h
     H = y_hm + hm_h + gap + bar_h + (0.35 if null_rows else 0.1)
@@ -120,15 +121,14 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     if null_rows:
         nb = fig.add_axes([fx(left), fy(y_nb), fx(hm_w), fy(nb_h)])
         nb.set_xticks(np.arange(-1, 1.01, 0.2))
-        nb.set_xlabel("Spearman ρ per cell type and contrast pair")   # before null_density_rows centres it
-        lo, hi = null_density_rows(nb, null_rows, [lab for _, lab in NULL_ARMS], hm_w)
+        nb.set_xlabel("Spearman ρ per cell type and contrast pair")
+        lo, hi = null_density_rows(nb, null_rows, [lab for _, lab in NULL_ARMS])
         pe = max(r[3]["empirical_p"] for r in null_rows)
-        h = null_legend_handles()
-        h[2].set_label("Null of matched mean (" + (f"p = {pe:.2g}" if pe >= 0.001 else "p < 0.001") + " in each arm)")
-        nb.legend(handles=h, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=3, borderaxespad=0.2,
-                  handlelength=1.0, handleheight=0.9, columnspacing=0.9, handletextpad=0.4)
+        h = null_legend_handles("Null of matched mean (" + (f"p = {pe:.2g}" if pe >= 0.001 else "p < 0.001")
+                                + " in each arm)")
+        null_legend(nb, h, nb_h)
         fig.text(fx(0.03), fy(H - 0.03), "A", fontsize=LET, fontweight="bold", va="top")
-        fig.text(fx(0.03), fy(y_nb + nb_h + 0.42), "B", fontsize=LET, fontweight="bold", va="top")
+        fig.text(fx(0.03), fy(y_nb + nb_h + 0.67), "B", fontsize=LET, fontweight="bold", va="top")
         title_axes.append(nb)
     qa = check_layout(fig, title_axes)
     json.dump(qa, open(os.path.splitext(out_png)[0] + "_layout_qa.json", "w"), indent=2)
