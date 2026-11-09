@@ -109,11 +109,13 @@ MATCH_C, MISMATCH_C, NULL_C = "0.45", "0.78", "#C0392B"
 
 
 def load_null(null_dir, test, arms):
-    """[(arm, matched rho, mismatched rho, summary row)] from pairs.tsv and null_summary.tsv,
-    checking that the per-pair means equal the summary."""
+    """[(arm, matched rho, mismatched rho, summary row)] from pairs.tsv, null_summary.tsv and
+    matched_effect_adjusted.tsv, checking that the per-pair means equal the summary."""
     import pandas as pd
     pairs = pd.read_csv(os.path.join(null_dir, "pairs.tsv"), sep="\t")
     summ = pd.read_csv(os.path.join(null_dir, "null_summary.tsv"), sep="\t")
+    # matched - mismatched, unadjusted and adjusted for cells per donor (matched_effect_adjusted.py)
+    eff = pd.read_csv(os.path.join(null_dir, "matched_effect_adjusted.tsv"), sep="\t")
     out = []
     for arm in arms:
         p = pairs[(pairs["test"] == test) & (pairs["arm"] == arm)]
@@ -121,12 +123,19 @@ def load_null(null_dir, test, arms):
         m, mm = p.loc[p["matched"], "rho"].values, p.loc[~p["matched"], "rho"].values
         assert len(m) == s["n_pairs"] and len(mm) == s["n_mismatched_pairs"]
         assert abs(m.mean() - s["observed_mean"]) < 1e-5 and abs(mm.mean() - s["mismatched_pair_mean"]) < 1e-5
+        e = eff[(eff["test"] == test) & (eff["arm"] == arm)].set_index("model")
+        s = s.copy()
+        for k in ("unadjusted", "adjusted"):
+            s[f"{k}_coef"], s[f"{k}_lo"], s[f"{k}_hi"] = e.loc[k, ["coef", "ci_low", "ci_high"]]
+        assert abs(s["unadjusted_coef"] - (m.mean() - mm.mean())) < 1e-5
         out.append((arm, m, mm, s))
     return out
 
 
-def null_density_rows(ax, rows, labels, half=0.42):
-    """rows from load_null; labels: y tick label per row (top to bottom). Returns the x range of the densities."""
+def null_density_rows(ax, rows, labels, ax_w_in, half=0.42, col_in=1.95):
+    """rows from load_null; labels: y tick label per row (top to bottom); ax_w_in: axes width in
+    inches. Sets the x limits, leaving a col_in-inch column on the right for matched - mismatched
+    (unadjusted, and adjusted for cells per donor with 95% CI). Returns the x range of the densities."""
     from scipy.stats import gaussian_kde
     lo = min(min(r[1].min(), r[2].min()) for r in rows)
     hi = max(max(r[1].max(), r[2].max()) for r in rows)
@@ -144,13 +153,25 @@ def null_density_rows(ax, rows, labels, half=0.42):
         nm, ns = s["null_mean"], s["null_sd"]
         ax.add_patch(mpatches.Rectangle((nm - max(ns, 0.006), y0 - half * 0.55), 2 * max(ns, 0.006), half * 1.1,
                                         color=NULL_C, lw=0, zorder=5))
-        ax.axhline(y0, color="0.5", lw=0.6, zorder=1)
+        ax.plot([xs[0], xs[-1]], [y0, y0], color="0.5", lw=0.6, zorder=1)
     ax.set_yticks([-i for i in range(len(rows))])
     ax.set_yticklabels(labels)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     ax.set_ylim(-(len(rows) - 1) - half * 1.6, half * 1.6)
-    return xs[0], xs[-1]
+    x0, x1 = xs[0], xs[-1]
+    span = (x1 - x0) / (1 - col_in / ax_w_in)
+    ax.set_xlim(x0, x0 + span)
+    ax.spines["bottom"].set_bounds(x0, x1)
+    ax.set_xticks([v for v in ax.get_xticks() if x0 - 1e-9 <= v <= x1 + 1e-9])
+    ax.xaxis.label.set_x((x1 - x0) / 2 / span)   # centre the axis title under the densities
+    tx = x1 + 0.1 / ax_w_in * span
+    ax.text(tx, half * 1.55, "Matched − mismatched", ha="left", va="top", fontsize=TXT)
+    for i, (_, _, _, s) in enumerate(rows):
+        ax.text(tx, -i + 0.02, f"{s['unadjusted_coef']:.2f} unadjusted\n"
+                f"{s['adjusted_coef']:.2f} [{s['adjusted_lo']:.2f}, {s['adjusted_hi']:.2f}] adj.",
+                ha="left", va="center", fontsize=TXT, linespacing=1.25)
+    return x0, x1
 
 
 def null_legend_handles():

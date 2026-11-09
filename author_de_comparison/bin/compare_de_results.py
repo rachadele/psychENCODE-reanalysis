@@ -118,10 +118,10 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None):
     cb.outline.set_linewidth(0.6)
     title_axes = [ax]
     if null_rows:
-        nb = fig.add_axes([fx(left), fy(y_nb), fx(hm_w - 0.15), fy(nb_h)])
-        lo, hi = null_density_rows(nb, null_rows, [lab for _, lab in NULL_ARMS])
-        nb.set_xlim(lo, hi)
-        nb.set_xlabel("Spearman ρ per cell type and contrast pair")
+        nb = fig.add_axes([fx(left), fy(y_nb), fx(hm_w), fy(nb_h)])
+        nb.set_xticks(np.arange(-1, 1.01, 0.2))
+        nb.set_xlabel("Spearman ρ per cell type and contrast pair")   # before null_density_rows centres it
+        lo, hi = null_density_rows(nb, null_rows, [lab for _, lab in NULL_ARMS], hm_w)
         pe = max(r[3]["empirical_p"] for r in null_rows)
         h = null_legend_handles()
         h[2].set_label("Null of matched mean (" + (f"p = {pe:.2g}" if pe >= 0.001 else "p < 0.001") + " in each arm)")
