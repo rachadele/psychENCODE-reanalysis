@@ -20,8 +20,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import matplotlib.patches as mpatches
+import matplotlib.lines as mlines
 
-from figure_style import (CLASS_COLORS, EDGE, LET, MM, TXT, cell_class, check_layout, class_sort_key,
+from figure_style import (AX, CLASS_COLORS, EDGE, LET, MM, TXT, cell_class, check_layout, class_sort_key,
                           contrast_display, ct_display, load_null, pooled_label, null_density_rows, null_legend,
                           null_legend_handles)
 
@@ -65,13 +66,67 @@ def load_f1(subclass_tsv, class_tsv):
     return out
 
 
-def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None):
+def ckey(c):
+    return re.sub(r"[^a-z0-9]", "", str(c).lower())
+
+
+def fmt_p(p):
+    return "<0.001" if p < 0.001 else f"{p:.2g}"
+
+
+def load_agreement(d):
+    """agreement_vs_f1_cells.py output: per-type mean rho per arm and the plain/partial rho table."""
+    return (pd.read_csv(os.path.join(d, "per_type.tsv"), sep="\t"),
+            pd.read_csv(os.path.join(d, "rho_ci.tsv"), sep="\t"))
+
+
+def panel_rho_groups(ba, groups):
+    """Grouped dot plot in the style of sc-manuscript Figure 4B (fig_de_agreement._panel_b_groups):
+    a bold heading per variable, one row per arm, plain (filled) and partial (open, controlling for
+    the other variable) Spearman rho with 95% CI, p plain -> partial on the right."""
+    rows, ys, heads, y = [], [], [], 0
+    for head, items in groups[::-1]:          # bottom-up
+        for name, r in items[::-1]:
+            rows.append((name, r)); ys.append(y); y += 1
+        heads.append((head, y - 0.25)); y += 0.7
+    off = 0.15
+    tr = mpl.transforms.blended_transform_factory(ba.transAxes, ba.transData)
+    for (name, r), yy in zip(rows, ys):
+        for kind, dy, mfc in (("plain", off, "0.2"), ("partial", -off, "white")):
+            ba.plot([r[f"{kind}_ci_low"], r[f"{kind}_ci_high"]], [yy + dy] * 2, color="0.2", lw=1.2, zorder=2,
+                    solid_capstyle="butt")
+            ba.plot([r[f"{kind}_rho"]], [yy + dy], marker="o", ms=7, mfc=mfc, mec="0.2", mew=1.4, ls="", zorder=4)
+        ba.text(1.032, yy, f"{fmt_p(r['plain_p'])} → {fmt_p(r['partial_p'])}", transform=tr,
+                ha="left", va="center", fontsize=TXT)
+    for head, yy in heads:
+        ba.text(-0.02, yy, head, transform=tr, ha="right", va="bottom", fontsize=TXT, fontweight="bold")
+    ba.text(1.032, max(ys) + 0.45, "p", transform=tr, ha="left", va="bottom", fontsize=TXT)
+    ba.axvline(0, color="0.5", lw=0.8, ls="--", zorder=1)
+    ba.set_xlim(-1, 1); ba.set_xticks([-1, -0.5, 0, 0.5, 1])
+    ba.set_ylim(-0.55, y - 0.2)
+    ba.set_yticks(ys); ba.set_yticklabels([n for n, _ in rows])
+    ba.tick_params(axis="y", length=0)
+    ba.spines["left"].set_visible(False)
+    ba.spines["right"].set_visible(False); ba.spines["top"].set_visible(False)
+    ba.set_xlabel("Spearman ρ with mean agreement")
+    ba.legend(handles=[mlines.Line2D([], [], ls="", marker="o", ms=7, mfc="0.2", mec="0.2", label="Plain"),
+                       mlines.Line2D([], [], ls="", marker="o", ms=7, mfc="white", mec="0.2", mew=1.4,
+                                     label="Partial, controlling for the other variable"),
+                       mlines.Line2D([], [], color="0.2", lw=1.2, label="95% CI")],
+              loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=3, borderaxespad=0.2, handlelength=1.4,
+              columnspacing=0.9, handletextpad=0.4, frameon=False)
+
+
+def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None, agree=None):
     """Manuscript style at final size (183 mm, as Figure 4): contrasts as rows, author cell
     types as columns sorted by cell class (hierarchy order) then subclass, cell class bar on top, grey for untested pairs,
     horizontal colour bar and class legend below. With null_rows (load_null output), adds panel B
     below: per-pair rho of matched vs mismatched cell types for each arm, with the permutation null
     of the matched mean. With f1 (load_f1 output), adds subclass and class F1 bars above the cell
-    class bar (YlOrRd scale of Figure 4A). Blocks export if the layout QA fails."""
+    class bar (YlOrRd scale of Figure 4A). With agree (load_agreement output), adds a strip below the
+    heatmap with the mean rho over contrasts per type for the author-label and pipeline subclass arms,
+    and panel C (rho of mean agreement with F1 and cells per donor, per arm). Blocks export if the
+    layout QA fails."""
     pv = pv.loc[[c for c in CONTRAST_ORDER if c in pv.index] + [c for c in pv.index if c not in CONTRAST_ORDER]]
     if order:  # Figure 4A order, so the two heatmaps can be read column by column
         k = lambda c: re.sub(r"[^a-z0-9]", "", c.lower())
@@ -81,13 +136,16 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None):
     pv = pv[cols]
     nrow, ncol = pv.shape
     W = 183 * MM
-    left, right = (1.0 if f1 else 0.75), 0.1   # wider margin for the "Subclass F1" label
+    left, right = (1.45 if agree else 1.0 if f1 else 0.75), 0.1   # wider margin for the row labels
     hm_w = W - left - right
     cell_h, bar_h, gap = 0.24, 0.17, 0.05
     br_h = 0.30                            # brackets over pooled author types, as Figure 4A
-    y_nb, nb_h = 0.62, 2.3                 # panel B (only with null_rows)
+    y_c, c_h = 0.62, (2.4 if agree else 0)   # panel C (only with agree)
+    y_nb, nb_h = (y_c + c_h + 1.4 if agree else 0.62), 2.3   # panel B (only with null_rows)
     y_key, key_h = (y_nb + nb_h + 0.75 if null_rows else 0.08), 1.25
-    y_hm = y_key + key_h + 1.25            # room for rotated tick labels and axis title
+    st_n = 2 if agree else 0               # mean-rho strip below the heatmap: author labels, pipeline subclass
+    y_st, st_gap = y_key + key_h + 1.25, 0.32   # room for rotated tick labels and axis title
+    y_hm = y_st + (st_n * cell_h + st_gap if st_n else 0)
     hm_h = nrow * cell_h
     f1_levels = list(f1) if f1 else []
     nbar = 1 + len(f1_levels)
@@ -107,8 +165,31 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None):
     ax.tick_params(length=0, pad=3)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    ax.set_xlabel("Author cell type", labelpad=4)
     ax.set_ylabel("Contrast")
+    xa = ax
+    if st_n:
+        per_type = agree[0]
+        sa = fig.add_axes([fx(left), fy(y_st), fx(hm_w), fy(st_n * cell_h)])
+        sv = []
+        for arm in ("limma_voom_author_labels", "limma_voom_pipeline_v2.1.2_subclass"):
+            m = per_type[per_type["arm"] == arm]
+            d = dict(zip(m["author_cell_type"].map(ckey), m["mean_rho"]))
+            sv.append([d.get(ckey(c), np.nan) for c in cols])
+        sa.pcolormesh(np.ma.masked_invalid(np.array(sv, float)), cmap=cmap, vmin=vmin, vmax=1,
+                      edgecolors="white", linewidth=0.5)
+        sa.set_xlim(0, ncol); sa.set_ylim(st_n, 0)
+        sa.set_yticks(np.arange(st_n) + 0.5); sa.set_yticklabels(["Author labels", "Pipeline subclass"])
+        fig.text(fx(0.05), fy(y_st + st_n * cell_h + 0.03), "Mean over contrasts", ha="left", va="bottom",
+                 fontsize=TXT, fontweight="bold")
+        for sp in sa.spines.values():
+            sp.set_visible(False)
+        ax.set_xticks([])
+        xa = sa
+        sa.set_xticks(np.arange(ncol) + 0.5)
+        sa.set_xticklabels([ct_display(c) for c in cols], rotation=90, ha="right", va="center",
+                           rotation_mode="anchor")
+        sa.tick_params(length=0, pad=3)
+    xa.set_xlabel("Author cell type", labelpad=4)
     b = fig.add_axes([fx(left), fy(y_hm + hm_h + gap), fx(hm_w), fy(bar_h)])
     b.imshow(np.array([[mpl.colors.to_rgba(CLASS_COLORS[cell_class(c)]) for c in cols]]), aspect="auto",
              extent=(0, ncol, 0, 1), interpolation="nearest")
@@ -169,7 +250,22 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None):
         cb.ax.tick_params(labelsize=TXT, length=2.5, width=0.6)
         cb.set_ticks(ticks)
         cb.outline.set_linewidth(0.6)
-    title_axes = [ax]
+    title_axes = [ax] + ([xa] if xa is not ax else [])
+    if agree:
+        rho = agree[1]
+        pick = lambda arm, var: rho[(rho["arm"] == arm) & rho["label"].str.startswith(var)].iloc[0]
+        arms = [("limma_voom_author_labels", "Author labels"),
+                ("limma_voom_pipeline_v2.1.2_subclass", "Pipeline subclass"),
+                ("limma_voom_pipeline_v2.1.2_class", "Pipeline class")]
+        groups = [(head, [(lab, pick(arm, var)) for arm, lab in arms])
+                  for head, var in (("F1", "F1"), ("Cells per donor", "Cells per donor"))]
+        p_col = 1.3
+        ca = fig.add_axes([fx(left), fy(y_c), fx(hm_w - p_col), fy(c_h)])
+        panel_rho_groups(ca, groups)
+        fig.text(fx(0.03), fy(y_c + c_h + 0.68), "C", fontsize=LET, fontweight="bold", va="top")
+        fig.text(fx(0.35), fy(y_c + c_h + 0.66), "Agreement with published DE vs F1 and cells per donor",
+                 fontsize=AX, va="top")
+        title_axes.append(ca)
     if null_rows:
         nb = fig.add_axes([fx(left), fy(y_nb), fx(hm_w), fy(nb_h)])
         nb.set_xticks(np.arange(-1, 1.01, 0.2))
@@ -216,6 +312,9 @@ def parse_args():
     p.add_argument("--class_f1_tsv", default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/"
                    "results_v2.1.2_limma/de_agreement_vs_annotation/celltype_f1_cells_class.tsv",
                    help="class annotation F1 per author type (class_f1_de_donors.py)")
+    p.add_argument("--agreement_dir", default=None,
+                   help="agreement_vs_f1_cells.py output dir: add the mean-rho strip below the heatmap and "
+                        "panel C to the signed Wald figure")
     p.add_argument("--replot", action="store_true",
                    help="redraw the heatmaps from <outdir>/de_comparison_summary.tsv without recomputing")
     return p.parse_args()
@@ -323,7 +422,9 @@ def plot_all(res, args):
         if args.null_dir and metric == "spearman_signed_wald":
             null_rows = load_null(args.null_dir, "published", [a for a, _ in NULL_ARMS])
         f1 = load_f1(args.f1_tsv, args.class_f1_tsv) if metric == "spearman_signed_wald" else None
-        qa = plot_heatmap(pivot.T, png, args.vmin, order, null_rows, f1)
+        agree = (load_agreement(args.agreement_dir)
+                 if args.agreement_dir and metric == "spearman_signed_wald" else None)
+        qa = plot_heatmap(pivot.T, png, args.vmin, order, null_rows, f1, agree)
         sys.stderr.write(f"[wrote] heatmap_{metric}.png  (layout QA: {qa['n_text']} texts, 0 failures)\n")
 
 if __name__ == "__main__":

@@ -1,0 +1,39 @@
+{
+  "script": "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/bin/agreement_vs_f1_cells.py",
+  "script_sha256": "2bbead7cace9a4ae44c7d656a74794840078aa2e2ac2dc836d45e50dad57a858",
+  "script_git_rev": "a1bb9e7",
+  "run_at": "2026-11-09T21:16:46-07:00",
+  "data_version": "results_v2.1.2_limma (pipeline v2.1.2, limma-voom arms)",
+  "inputs": {
+    "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/results_v2.1.2_limma/rho_by_arm_long.tsv": {
+      "sha256": "d47f94b0fe2ac91e39c1112f25453487112dd754c54ab19a5e98bec83806c5bd",
+      "git_rev": "a1bb9e7",
+      "mtime": "2026-10-28T10:46:59-07:00"
+    },
+    "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_v2.1.2_limma/de_agreement_vs_annotation/celltype_f1_cells.tsv": {
+      "sha256": "b1a2a14c0d1fafdf96fbd090da8832e80d830e55e6b82fdbea4bf272a76e7b0b",
+      "git_rev": "e4d253c6",
+      "mtime": "2026-11-09T15:59:49-07:00"
+    },
+    "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_v2.1.2_limma/de_agreement_vs_annotation/celltype_f1_cells_class.tsv": {
+      "sha256": "c6330e7b2f85fccc552fc8d21cee7acfef057021d9736e01a11b9e506641bceb",
+      "git_rev": "e4d253c6",
+      "mtime": "2026-11-09T15:46:31-07:00"
+    },
+    "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/bin/de_agreement_vs_annotation.py": {
+      "sha256": "da30658f4422c33fed3b19a6fb480499402725c1b5df0a339cec6fe1881b0a00",
+      "git_rev": "e4d253c6",
+      "mtime": "2026-11-09T15:12:58-07:00"
+    }
+  },
+  "outputs": {
+    "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/results_v2.1.2_limma/agreement_vs_f1_cells/per_type.tsv": "a605a50d2adf52e93ac2e7647d00c8bd4a11545bbf716d80af40418ae7edb674",
+    "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/results_v2.1.2_limma/agreement_vs_f1_cells/rho_ci.tsv": "2070b232ad2598ca5a87be821cf0c2982e63c4220a9d35a99da8cb58535b72f6"
+  },
+  "n_types": {
+    "limma_voom_author_labels": 20,
+    "limma_voom_pipeline_v2.1.2_subclass": 20,
+    "limma_voom_pipeline_v2.1.2_class": 20
+  },
+  "method": "mean over contrasts of spearman_signed_wald per author type; plain Spearman and partial Spearman (Pearson of rank residuals, t on n-3 df); 95% CI by Fisher z (se 1/sqrt(n-3), 1/sqrt(n-4) for partial)"
+}
