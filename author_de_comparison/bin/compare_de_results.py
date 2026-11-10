@@ -273,7 +273,7 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None, agre
         lo, hi = null_density_rows(nb, null_rows, [lab for _, lab in NULL_ARMS])
         pe = max(r[3]["empirical_p"] for r in null_rows)
         h = null_legend_handles("Null of matched mean (" + (f"p = {pe:.2g}" if pe >= 0.001 else "p < 0.001")
-                                + " in each arm)")
+                                + " for each set of labels)")
         null_legend(nb, h, nb_h)
         fig.text(fx(0.03), fy(H - 0.03), "A", fontsize=LET, fontweight="bold", va="top")
         fig.text(fx(0.03), fy(y_nb + nb_h + 0.67), "B", fontsize=LET, fontweight="bold", va="top")
