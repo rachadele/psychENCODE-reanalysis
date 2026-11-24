@@ -145,4 +145,4 @@ Merges at both levels: L2.3_IT, L4_IT, L5_IT, L6_IT, L6_IT_Car3 to the L2/3-6 IT
 
 ## Software environment
 
-Create the conda envs with `conda env create -f envs/scanpyenv.yml` and `conda env create -f envs/r4.3.yml`; `envs/r-packages.tsv` lists every R package version in r4.3, including those installed outside conda.
+Create the R env with `CONDA_CHANNEL_PRIORITY=strict conda env create -f envs/r-manuscript.yml` (conda-forge and bioconda only, R 4.3.3) or rebuild it exactly with `conda create -n r-manuscript --file envs/r-manuscript.lock.txt`; create the Python env with `conda env create -f envs/scanpyenv.yml`.
