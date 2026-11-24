@@ -1,0 +1,8 @@
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/CMC/CMC.h5ad
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/DevBrain/DevBrain.h5ad
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/MultiomeBrain/MultiomeBrain.h5ad
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/PTSDBrainomics/PTSDBrainomics.h5ad
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/SZBDMulti-Seq/SZBDMulti-Seq.h5ad
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/UCLA-ASD/UCLA-ASD.h5ad
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/Velmeshev-2019.1/Velmeshev-2019.1.h5ad
+/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad/Velmeshev-2019.2/Velmeshev-2019.2.h5ad
