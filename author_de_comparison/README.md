@@ -58,3 +58,7 @@ conda run -n scanpyenv python bin/compare_de_results.py \
     --our_results_dir /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results/author_submitted_true/subclass/DESeq2/gemma \
     --outdir results
 ```
+
+## Software environment
+
+Create the conda env with `conda env create -f envs/scanpyenv.yml`.
