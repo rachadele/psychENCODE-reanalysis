@@ -142,3 +142,7 @@ Merges at both levels: L2.3_IT, L4_IT, L5_IT, L6_IT, L6_IT_Car3 to the L2/3-6 IT
 `--de_method deseq2` (default) runs DESeq2. `--de_method limma_voom` runs `bin/limma_voom_analysis.R`, which follows Gemma's LinearModelAnalyzer for RNA-seq: log2 CPM with Gemma's offsets, Gemma's gene filters (at least 3 expressing cells, nonzero and at least 0.01 log2 CPM variance), voom weights, eBayes moderated t. The design and sample filters match the DESeq2 path. Output keeps the DESeq2 layout and adds DESeq2-named columns, so the comparison steps run unchanged.
 
 `--pavlab_ct_pseudobulks` / `--author_ct_pseudobulks` start an arm from local cell-type pseudobulks (`bin/build_local_pseudobulks.py` with `--mask --nnz`, then `bin/aggregate_celltypes_gemma.py`) instead of the Gemma download. With those, limma-voom uses the adapter's library sizes (masked cells excluded, as in Gemma) and expressing-cell counts. `--author_labels_from_cell_id` builds author-label pseudobulks from the h5ad cell ids. `results_v2.1.2_limma/scripts/` holds the run used for `results_v2.1.2_limma/`.
+
+## Software environment
+
+Create the conda envs with `conda env create -f envs/scanpyenv.yml` and `conda env create -f envs/r4.3.yml`; `envs/r-packages.tsv` lists every R package version in r4.3, including those installed outside conda.
