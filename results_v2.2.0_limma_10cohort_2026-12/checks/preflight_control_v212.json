@@ -1,0 +1,150 @@
+{
+ "p220_commit": "ecf37cd10d5049c2af54d89753529957897f94ea",
+ "cohorts": {
+  "CMC": {
+   "cells": 456460,
+   "donors": 100,
+   "disorder": {
+    "control": 53,
+    "schizophrenia": 47
+   },
+   "masked_v220": 5793,
+   "mito_outlier_v220": 356,
+   "author_labels": 27,
+   "metadata_only_samples": [],
+   "pmi_missing": 6,
+   "masked_v212": 5793
+  },
+  "PTSDBrainomics": {
+   "cells": 198572,
+   "donors": 19,
+   "disorder": {
+    "control": 9,
+    "ptsd": 6,
+    "mdd": 4
+   },
+   "masked_v220": 1494,
+   "mito_outlier_v220": 217,
+   "author_labels": 27,
+   "metadata_only_samples": [],
+   "pmi_missing": 19,
+   "masked_v212": 1494
+  },
+  "SZBDMulti-Seq": {
+   "cells": 603209,
+   "donors": 72,
+   "disorder": {
+    "bipolar disorder": 24,
+    "control": 24,
+    "schizophrenia": 24
+   },
+   "masked_v220": 10679,
+   "mito_outlier_v220": 80,
+   "author_labels": 27,
+   "metadata_only_samples": [],
+   "pmi_missing": 0,
+   "masked_v212": 10679
+  },
+  "MultiomeBrain": {
+   "cells": 134645,
+   "donors": 21,
+   "disorder": {
+    "bipolar disorder": 10,
+    "schizophrenia": 6,
+    "control": 5
+   },
+   "masked_v220": 2811,
+   "mito_outlier_v220": 8,
+   "author_labels": 27,
+   "metadata_only_samples": [],
+   "pmi_missing": 21,
+   "masked_v212": 2811
+  },
+  "UCLA-ASD": {
+   "cells": 438751,
+   "donors": 51,
+   "disorder": {
+    "asd": 27,
+    "control": 24
+   },
+   "masked_v220": 4084,
+   "mito_outlier_v220": 188,
+   "author_labels": 27,
+   "metadata_only_samples": [
+    "1203497"
+   ],
+   "pmi_missing": 2,
+   "masked_v212": 4084
+  },
+  "Velmeshev-2019.1": {
+   "cells": 22196,
+   "donors": 10,
+   "disorder": {
+    "control": 5,
+    "asd": 5
+   },
+   "masked_v220": 30,
+   "mito_outlier_v220": 9,
+   "author_labels": 27,
+   "metadata_only_samples": [],
+   "pmi_missing": 0,
+   "masked_v212": 30
+  },
+  "Velmeshev-2019.2": {
+   "cells": 41439,
+   "donors": 17,
+   "disorder": {
+    "control": 9,
+    "asd": 8
+   },
+   "masked_v220": 140,
+   "mito_outlier_v220": 69,
+   "author_labels": 27,
+   "metadata_only_samples": [],
+   "pmi_missing": 0,
+   "masked_v212": 140
+  },
+  "DevBrain": {
+   "cells": 102936,
+   "donors": 16,
+   "disorder": {
+    "asd": 9,
+    "control": 4,
+    "williams syndrome": 3
+   },
+   "masked_v220": 1885,
+   "mito_outlier_v220": 1371,
+   "author_labels": 27,
+   "metadata_only_samples": [],
+   "pmi_missing": 3,
+   "masked_v212": 1885
+  },
+  "LIBD": {
+   "missing": [
+    "h5ad",
+    "mask",
+    "clc",
+    "meta",
+    "class",
+    "subclass",
+    "family"
+   ]
+  },
+  "IsoHuB": {
+   "missing": [
+    "h5ad",
+    "mask",
+    "clc",
+    "meta",
+    "class",
+    "subclass",
+    "family"
+   ]
+  }
+ },
+ "failures": [
+  "P220 lacks flag_mito_genes",
+  "LIBD: missing ['h5ad', 'mask', 'clc', 'meta', 'class', 'subclass', 'family']",
+  "IsoHuB: missing ['h5ad', 'mask', 'clc', 'meta', 'class', 'subclass', 'family']"
+ ]
+}
