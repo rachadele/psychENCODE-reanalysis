@@ -25,7 +25,7 @@ REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
 R = os.environ.get("PSY_R", f"{REPO}/results_v2.1.2_limma")
 S = os.environ.get("PSY_MERGED", f"{R}/merged_author_2026-11-09")
 META = os.environ.get("PSY_META", f"{REPO}/gemma/metadata")
-NULL_REPO = "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/de_permutation_null"
+NULL_REPO = os.environ.get("PSY_NULL_REPO", "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/de_permutation_null")
 D = f"{S}/fig4_inputs"
 sys.path.insert(0, f"{REPO}/bin")
 

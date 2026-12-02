@@ -14,9 +14,11 @@
 source "$(dirname "$0")/config.sh"
 SET=$1
 R=$OUT/de_${SET}cohort; M=$R/merged; PB=$OUT/pseudobulks
-T=$ROOT/psychENCODE-author-de-comparison
-O=$T/results_v2.2.0_limma_10cohort_2026-12/de_${SET}cohort
-BPH=$ROOT/benchmark-post-hoc/de_permutation_null
+# patched code from the add-libd-isohub worktrees of the two other repos (their main checkouts stay on main)
+T=$ROOT/psychENCODE-author-de-comparison-add-libd-isohub
+O=$ROOT/psychENCODE-author-de-comparison/results_v2.2.0_limma_10cohort_2026-12/de_${SET}cohort
+BPH=$ROOT/benchmark-post-hoc-add-libd-isohub/de_permutation_null
+BPH_OLD=$ROOT/benchmark-post-hoc/de_permutation_null   # v2.1.2 null outputs (pass 1 only)
 NULL=$R/de_permutation_null; POOL=$R/subtype_vs_pooled; FIG=$R/figures
 LOG=$R/logs; mkdir -p $R/comparison $O $NULL $POOL/split_half $FIG $LOG
 OLD=$REPO/results_v2.1.2_limma
@@ -27,7 +29,7 @@ cohorts $SET | while read c; do printf "%s\t%s\t%s\n" $c $(h5 $c) $(ann $c); don
 for a in author pavlab_class pavlab_subclass; do mkdir -p $R/pseudobulks/$a; ln -sfn $PB/$a/ct_$SET $R/pseudobulks/$a/ct_pseudobulks; done
 mkdir -p $M/pseudobulks/author_merged; ln -sfn $PB/author_merged/ct_$SET $M/pseudobulks/author_merged/ct_pseudobulks
 export PSY_R=$R PSY_MERGED=$M PSY_META=$META PSY_COHORTS=$R/cohort_paths.tsv PSY_PADE=$O PSY_PIPE_TAG=v2.2.0 \
-       PSY_NULL_OUT=$NULL PSY_POOL_OUT=$POOL
+       PSY_NULL_OUT=$NULL PSY_POOL_OUT=$POOL PSY_NULL_REPO=$BPH
 export PSY_DATA_VERSION="sc-annotation-pipeline v2.2.0 (d463c91) labels and QC masks; ${SET} PsychENCODE cohorts; limma-voom; $R"
 $PY $S/write_manifest.py $R > $LOG/manifest.log 2>&1      # $R/manifest/manifest.json (read by de_permutation_null)
 
@@ -103,7 +105,7 @@ agree() {  # $1 null dir for the legacy figure of de_agreement_vs_annotation.py
     --study CMC --level subclass --outdir $R/de_agreement_vs_annotation --qa_dir $LOG/qa_de_agreement
 }
 # pass 1 only draws its own legacy figure with the v2.1.2 null; tables do not depend on it
-[ -s $NULL/matched_effect_adjusted.tsv ] || { agree $BPH > $LOG/de_agreement_pass1.log 2>&1
+[ -s $NULL/matched_effect_adjusted.tsv ] || { agree $BPH_OLD > $LOG/de_agreement_pass1.log 2>&1
   cd $BPH && $PY -c "import matched_effect_adjusted as m; m.main()" > $LOG/matched_effect.log 2>&1; }
 agree $NULL > $LOG/de_agreement.log 2>&1
 cd $REPO/bin && $PY class_f1_de_donors.py --annotation_dir /dev/null --h5ad_dir /dev/null \
