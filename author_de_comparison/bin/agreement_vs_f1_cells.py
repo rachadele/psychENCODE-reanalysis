@@ -28,11 +28,13 @@ sys.path.insert(0, os.path.join(RA, "bin"))
 from de_agreement_vs_annotation import rho_ci_row  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DE_DIR = os.path.join(RA, "results_v2.1.2_limma", "de_agreement_vs_annotation")
+# PSY_R / PSY_PIPE_TAG override the v2.1.2 defaults (ten-cohort v2.2.0 run, 2026-12)
+DE_DIR = os.path.join(os.environ.get("PSY_R", os.path.join(RA, "results_v2.1.2_limma")), "de_agreement_vs_annotation")
+TAG = os.environ.get("PSY_PIPE_TAG", "v2.1.2")
 # arm in rho_by_arm_long.tsv -> (display label, F1 table)
 ARMS = [("limma_voom_author_labels", "Author labels", "subclass"),
-        ("limma_voom_pipeline_v2.1.2_subclass", "Pipeline subclass", "subclass"),
-        ("limma_voom_pipeline_v2.1.2_class", "Pipeline class", "class")]
+        (f"limma_voom_pipeline_{TAG}_subclass", "Pipeline subclass", "subclass"),
+        (f"limma_voom_pipeline_{TAG}_class", "Pipeline class", "class")]
 
 
 def key(s):
@@ -102,7 +104,7 @@ def main():
         "script": os.path.abspath(__file__), "script_sha256": sha256(__file__),
         "script_git_rev": git_rev(__file__),
         "run_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "data_version": "results_v2.1.2_limma (pipeline v2.1.2, limma-voom arms)",
+        "data_version": os.environ.get("PSY_DATA_VERSION", "results_v2.1.2_limma (pipeline v2.1.2, limma-voom arms)"),
         "inputs": {os.path.abspath(f): {"sha256": sha256(f), "git_rev": git_rev(f),
                                         "mtime": datetime.datetime.fromtimestamp(os.path.getmtime(f)).astimezone()
                                         .isoformat(timespec="seconds")} for f in inputs},

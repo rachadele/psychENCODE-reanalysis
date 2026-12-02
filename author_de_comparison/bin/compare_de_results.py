@@ -171,7 +171,7 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None, agre
         per_type = agree[0]
         sa = fig.add_axes([fx(left), fy(y_st), fx(hm_w), fy(st_n * cell_h)])
         sv = []
-        for arm in ("limma_voom_author_labels", "limma_voom_pipeline_v2.1.2_subclass"):
+        for arm in ("limma_voom_author_labels", f"limma_voom_pipeline_{os.environ.get('PSY_PIPE_TAG', 'v2.1.2')}_subclass"):
             m = per_type[per_type["arm"] == arm]
             d = dict(zip(m["author_cell_type"].map(ckey), m["mean_rho"]))
             sv.append([d.get(ckey(c), np.nan) for c in cols])
@@ -255,8 +255,8 @@ def plot_heatmap(pv, out_png, vmin=-1, order=None, null_rows=None, f1=None, agre
         rho = agree[1]
         pick = lambda arm, var: rho[(rho["arm"] == arm) & rho["label"].str.startswith(var)].iloc[0]
         arms = [("limma_voom_author_labels", "Author labels"),
-                ("limma_voom_pipeline_v2.1.2_subclass", "Pipeline subclass"),
-                ("limma_voom_pipeline_v2.1.2_class", "Pipeline class")]
+                (f"limma_voom_pipeline_{os.environ.get('PSY_PIPE_TAG', 'v2.1.2')}_subclass", "Pipeline subclass"),
+                (f"limma_voom_pipeline_{os.environ.get('PSY_PIPE_TAG', 'v2.1.2')}_class", "Pipeline class")]
         groups = [(head, [(lab, pick(arm, var)) for arm, lab in arms])
                   for head, var in (("F1", "F1"), ("Cells per donor", "Cells per donor"))]
         p_col = 1.3
