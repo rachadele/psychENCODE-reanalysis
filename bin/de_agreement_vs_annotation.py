@@ -507,7 +507,7 @@ def main():
     bj = os.path.splitext(a.benchmark_f1)[0] + ".json"
     if os.path.exists(bj):
         prov["benchmark_f1_provenance"] = json.load(open(bj))
-    prov["data_version"] = {"pipeline_labels": "sc-annotation-pipeline 2.1.2", "de": "results_v2.1.2_limma"}
+    prov["data_version"] = os.environ.get("PSY_DATA_VERSION", {"pipeline_labels": "sc-annotation-pipeline 2.1.2", "de": "results_v2.1.2_limma"})
     for f in (f"celltype_summary{sfx}.tsv", "celltype_summary_cmc_pooled.tsv", "correlations_cmc_pooled.tsv",
               "fig4b_rho_ci_cmc_pooled.tsv", "per_cohort_celltype.tsv", "celltype_f1_cells.tsv", "rule_alternatives.tsv",
               f"pairs_per_cohort{sfx}.tsv", f"celltype_per_cohort{sfx}.tsv", f"correlations_per_cohort{sfx}.tsv",

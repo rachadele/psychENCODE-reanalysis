@@ -157,8 +157,8 @@ def main():
     json.dump(summary, open(os.path.join(a.outdir, "checks.json"), "w"), indent=1)
 
     prov = {"created": datetime.datetime.now().astimezone().isoformat(),
-            "data_version": {"pipeline_labels": "sc-annotation-pipeline 2.1.2",
-                             "de": "results_v2.1.2_limma (pipeline arm) + merged_author_2026-11-09 (author arm)"},
+            "data_version": os.environ.get("PSY_DATA_VERSION", {"pipeline_labels": "sc-annotation-pipeline 2.1.2",
+                             "de": "results_v2.1.2_limma (pipeline arm) + merged_author_2026-11-09 (author arm)"}),
             "status": "pending Rachel's decision (DE_AGREEMENT_DECISIONS.md, 2026-11-09)",
             "inputs": {}, "outputs": {}}
     for k in ("merged_corr", "current_corr", "current_correlations", "current_f1_cells", "label_map", "merged_cell_counts"):

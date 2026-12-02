@@ -33,7 +33,7 @@ WORK=/space/scratch/rschwartz_psyrerun_work/v220_10cohort_2026-12
 
 is_new() { grep -qx "$1" $COHORTS_2; }
 h5()   { if is_new $1; then echo $H5_2/$1/$1.h5ad; else echo $H5_8/$1/$1.h5ad; fi; }
-ann()  { if is_new $1; then echo $ANN2/$1; else echo $ANN8/$1; fi; }
+ann()  { if is_new $1; then echo $ANN2/$1; else echo $OUT/annotation_ann8_rowid/$1; fi; }   # ANN8 re-keyed to h5ad rows by 02a_remap_ann8.py
 mexf() { local d; if is_new $1; then d=$MEX_2/$1; else d=$MEX_8/$1; fi; echo $d/$(ls $d | head -1)/features.tsv.gz; }
 rows() { is_new $1 && return 0; echo "--gemma_rows $OLDPB/$1/${1}_aggregated_gemma.tsv.gz"; }
 cohorts() { case $1 in 8) cat $COHORTS_8;; 10) cat $COHORTS_10;; *) echo "set must be 8 or 10" >&2; exit 2;; esac; }

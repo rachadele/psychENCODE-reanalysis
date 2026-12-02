@@ -17,6 +17,7 @@ fi
 # 1. download (two studies; get_gemma_data.nf names its outdir after the list file)
 if [ ! -s $H5_2/IsoHuB/IsoHuB.h5ad ] || [ ! -s $H5_2/LIBD/LIBD.h5ad ]; then
   cd $GGD
+  trap 'rm -rf $WORK/download' EXIT   # its work files hold the credentials on command lines; removed on any exit
   nextflow run $GGD/main.nf -profile conda --study_names $COHORTS_2 \
     -w $WORK/download -resume > $OUT/logs/download.log 2>&1
   rm -rf $WORK/download        # its work files hold the credentials on command lines
