@@ -21,8 +21,10 @@ import numpy as np
 import pandas as pd
 
 REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
-R = f"{REPO}/results_v2.1.2_limma"
-S = f"{R}/merged_author_2026-11-09"
+# PSY_R / PSY_MERGED / PSY_META / PSY_COHORTS override the v2.1.2 defaults (ten-cohort v2.2.0 run, 2026-12)
+R = os.environ.get("PSY_R", f"{REPO}/results_v2.1.2_limma")
+S = os.environ.get("PSY_MERGED", f"{R}/merged_author_2026-11-09")
+META = os.environ.get("PSY_META", f"{REPO}/gemma/metadata")
 NULL_REPO = "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/de_permutation_null"
 D = f"{S}/fig4_inputs"
 sys.path.insert(0, f"{REPO}/bin")
@@ -35,7 +37,10 @@ MEMBERS = {}
 for t, lab in SUBMAP.items():
     MEMBERS.setdefault(lab, []).append(t)
 MERGED_CC = f"{S}/pseudobulks/author_merged/ct_pseudobulks/cell_counts.tsv"
-STUDIES = open(f"{REPO}/shortnames.txt").read().split()
+sys.path.insert(0, f"{REPO}/bin")
+from cohort_paths import cohort_paths  # noqa: E402
+COHORTS = cohort_paths("/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad",
+                       f"{REPO}/results_v2.1.2/annotation", open(f"{REPO}/shortnames.txt").read().split())
 
 
 def class_f1():
@@ -50,18 +55,16 @@ def class_f1():
         cmap[lab] = cs.pop()
     pc = f"{D}/per_cohort_class"
     os.makedirs(pc, exist_ok=True)
-    h5 = "/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad"
-    ann = f"{REPO}/results_v2.1.2/annotation"
-    for s in STUDIES:
-        df, _ = load_cells(f"{h5}/{s}/{s}.h5ad", f"{ann}/{s}/predicted_celltypes/{s}_class_cell_type.tsv",
-                           f"{ann}/{s}/qc/{s}_mask.tsv")
+    for s, h5ad, ann in COHORTS:
+        df, _ = load_cells(h5ad, f"{ann}/predicted_celltypes/{s}_class_cell_type.tsv",
+                           f"{ann}/qc/{s}_mask.tsv")
         df["author"] = df["author"].map(SUBMAP)
         assert df["author"].notna().all()
         ps = per_sample_f1(df, cmap)
         ps.insert(0, "study", s)
         ps.to_csv(f"{pc}/{s}_per_sample_f1.tsv", sep="\t", index=False, float_format="%.6g")
         print("class F1", s, file=sys.stderr)
-    tab = de_donor_table(pc, f"{REPO}/gemma/metadata", {"author": MERGED_CC}, cmap)
+    tab = de_donor_table(pc, META, {"author": MERGED_CC}, cmap)
     tab.insert(0, "level", "class")
     tab["class_label"] = tab["celltype"].map(cmap)
     tab.to_csv(out, sep="\t", index=False, float_format="%.6g")
@@ -74,7 +77,7 @@ def f1_cells_table():
     if not os.path.exists(out):
         ident = {lab: lab for lab in MEMBERS}
         per_sample = f"{S}/per_cohort_f1"
-        au = de_donor_table(per_sample, f"{REPO}/gemma/metadata", {"author": MERGED_CC}, ident)
+        au = de_donor_table(per_sample, META, {"author": MERGED_CC}, ident)
         cur = pd.read_csv(f"{R}/de_agreement_vs_annotation/celltype_f1_cells.tsv", sep="\t")
         pd.concat([au[au["scheme"] == "author"], cur[cur["scheme"] != "author"]], ignore_index=True) \
           .to_csv(out, sep="\t", index=False, float_format="%.6g")
@@ -129,7 +132,7 @@ def null(stat="log2FoldChange"):
         nulls.to_csv(f"{nd}/null_means.tsv.gz", sep="\t", index=False, float_format="%.6g")
         json.dump({"script": os.path.abspath(__file__), "script_sha256": dpn.sha(os.path.abspath(__file__)),
                    "statistic": f"Spearman rho of {stat} (DE column {col})",
-                   "data_version": "merged_author_2026-11-09 (author arm) vs results_v2.1.2_limma pipeline-subclass DE, limma-voom",
+                   "data_version": os.environ.get("PSY_DATA_VERSION", "merged_author_2026-11-09 (author arm) vs results_v2.1.2_limma pipeline-subclass DE, limma-voom"),
                    "created": __import__("datetime").datetime.now().astimezone().isoformat(timespec="seconds"),
                    "null_module_sha256": dpn.sha(dpn.__file__),
                    "seed": dpn.SEED, "n_perm_celltype": dpn.N_PERM_CT, "n_perm_gene": dpn.N_PERM_GENE,

@@ -51,10 +51,10 @@ def main():
     pc_dir = os.path.join(a.outdir, "per_cohort_class")
     os.makedirs(pc_dir, exist_ok=True)
     inputs, cells = [a.label_map, a.author_cell_counts], {}
-    for s in STUDIES:
-        h5ad = os.path.join(a.h5ad_dir, s, f"{s}.h5ad")
-        cta = os.path.join(a.annotation_dir, s, "predicted_celltypes", f"{s}_class_cell_type.tsv")
-        mask = os.path.join(a.annotation_dir, s, "qc", f"{s}_mask.tsv")
+    from cohort_paths import cohort_paths  # PSY_COHORTS overrides --h5ad_dir/--annotation_dir per study
+    for s, h5ad, ann in cohort_paths(a.h5ad_dir, a.annotation_dir, STUDIES):
+        cta = os.path.join(ann, "predicted_celltypes", f"{s}_class_cell_type.tsv")
+        mask = os.path.join(ann, "qc", f"{s}_mask.tsv")
         df, info = load_cells(h5ad, cta, mask)
         unmapped = sorted(set(df["author"]) - set(label_map))
         info["author_labels_not_in_map"] = unmapped
@@ -74,7 +74,7 @@ def main():
     now = datetime.datetime.now().isoformat(timespec="seconds")
     man = {"created": now, "producer": os.path.abspath(__file__),
            "rule": "de_donors: plain mean of per-sample F1 over the donors in the DE of each author type",
-           "data_version": "pipeline labels 2.1.2 (class level), DE results_v2.1.2_limma",
+           "data_version": os.environ.get("PSY_DATA_VERSION", "pipeline labels 2.1.2 (class level), DE results_v2.1.2_limma"),
            "cells": cells,
            "inputs": {f: {"sha256": sha256(f), "mtime": datetime.datetime.fromtimestamp(os.path.getmtime(f)).isoformat(timespec="seconds")}
                       for f in inputs},

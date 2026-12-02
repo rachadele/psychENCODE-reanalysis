@@ -809,8 +809,8 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
                                                     "split_half/plot_split_half_t.py")]
     json.dump({"created": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
                "statistic": f"Spearman rho of {stat} ({corr_col})",
-               "data_version": "merged_author_2026-11-09 (author arm, 21 merged types) vs results_v2.1.2_limma "
-                               "pipeline-subclass DE; sc-annotation-pipeline 2.1.2 labels; limma-voom",
+               "data_version": os.environ.get("PSY_DATA_VERSION", "merged_author_2026-11-09 (author arm, 21 merged types) vs results_v2.1.2_limma "
+                               "pipeline-subclass DE; sc-annotation-pipeline 2.1.2 labels; limma-voom"),
                "script": rec(os.path.abspath(__file__)),
                "inputs": [rec(f) for f in ins],
                "outputs": [rec(f) for f in (out_png, os.path.join(fin, f"fig4b_rho_ci_merged{suffix}.tsv"), summ_path)]},

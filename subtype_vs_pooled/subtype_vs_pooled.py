@@ -37,9 +37,11 @@ import subprocess
 import pandas as pd
 
 REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
-R = f"{REPO}/results_v2.1.2_limma"
-M = f"{R}/merged_author_2026-11-09"
-OUT = f"{REPO}/subtype_vs_pooled"
+# PSY_R / PSY_MERGED / PSY_POOL_OUT / PSY_META override the v2.1.2 defaults (ten-cohort v2.2.0 run, 2026-12)
+R = os.environ.get("PSY_R", f"{REPO}/results_v2.1.2_limma")
+M = os.environ.get("PSY_MERGED", f"{R}/merged_author_2026-11-09")
+OUT = os.environ.get("PSY_POOL_OUT", f"{REPO}/subtype_vs_pooled")
+META = os.environ.get("PSY_META", f"{REPO}/gemma/metadata")
 DE = {"author": f"{R}/author_submitted_true/subclass/limma_voom/gemma",
       "merged": f"{M}/author_submitted_true/subclass/limma_voom/gemma",
       "ours": f"{R}/author_submitted_false/subclass/limma_voom/gemma"}
@@ -134,7 +136,7 @@ def published_rows():
 
 def cells_per_donor():
     ids = set(pd.concat([pd.read_csv(f, sep="\t", dtype=str) for f in
-                         sorted(glob.glob(f"{REPO}/gemma/metadata/*_sample_meta.tsv"))])["Individual_ID"])
+                         sorted(glob.glob(f"{META}/*_sample_meta.tsv"))])["Individual_ID"])
     out = {}
     for scheme, p in COUNTS.items():
         cc = pd.read_csv(p, sep="\t", dtype={"sample": str})
@@ -237,11 +239,11 @@ def main():
     rec = lambda fs: {os.path.relpath(f, REPO): {"sha256": sha(f), "mtime": ts(f)} for f in sorted(fs)}
     git = lambda *a: subprocess.check_output(["git", "-C", REPO, *a], text=True).strip()
     inputs = sorted(used) + list(COUNTS.values()) + [f"{M}/de_agreement/celltype_merged.tsv"] \
-        + sorted(glob.glob(f"{REPO}/gemma/metadata/*_sample_meta.tsv")) + pub_files
+        + sorted(glob.glob(f"{META}/*_sample_meta.tsv")) + pub_files
     man = {"created": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-           "data_version": "pipeline labels sc-annotation-pipeline 2.1.2; DE results_v2.1.2_limma (limma-voom, "
+           "data_version": os.environ.get("PSY_DATA_VERSION", "pipeline labels sc-annotation-pipeline 2.1.2; DE results_v2.1.2_limma (limma-voom, "
                            "27 author types, our subclass labels) and merged_author_2026-11-09 (21 merged author types); "
-                           "published DE: Emani et al. 2024 source_data/DEGs/*_DEGcombined.csv",
+                           "published DE: Emani et al. 2024 source_data/DEGs/*_DEGcombined.csv"),
            "repo": {"branch": git("rev-parse", "--abbrev-ref", "HEAD"), "commit_at_run": git("rev-parse", "HEAD")},
            "script": {os.path.relpath(__file__, REPO): {"sha256": sha(__file__)}},
            "check_pooled_vs_ours_equals_fig4": chk,
