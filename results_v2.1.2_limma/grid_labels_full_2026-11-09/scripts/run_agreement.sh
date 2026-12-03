@@ -3,13 +3,14 @@
 # per-sample F1 of each arm's labels against author labels (bin/per_cohort_f1.py), then
 # bin/grid_labels_de_agreement.py (mean rho per arm, rho vs F1 plain and partial).
 set -euo pipefail
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+source "$(dirname "${BASH_SOURCE[0]}")/../../../config/load_paths.sh"  # path roots: config/paths.env
+REPO=${REPO_ROOT}
 R=$REPO/results_v2.1.2_limma
 S=$R/grid_labels_full_2026-11-09
-G=/cosmos/data/aim2-annotation-grid-results/full_cells_2026-11-09
+G=${COSMOS_DATA}/aim2-annotation-grid-results/full_cells_2026-11-09
 ANN=$REPO/results_v2.1.2/annotation
-H5=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
+H5=${WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
+PY=${CONDA_ENVS}/scanpyenv/bin/python
 COH="CMC MultiomeBrain SZBDMulti-Seq"
 export PYTHONNOUSERSITE=1
 declare -A CTA=([grid_knn_smartseq]="$G/cta/scvi_knn__Human_Multiple_Cortical_Areas_SMART-seq__cutoff0__gapfalse/{c}_subclass_cell_type.tsv"

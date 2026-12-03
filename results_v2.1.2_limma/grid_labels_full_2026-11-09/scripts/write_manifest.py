@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """manifest.json for grid_labels_full_2026-11-09: grid code state, inputs and outputs (sha256), timestamps."""
 import datetime, glob, hashlib, json, os, subprocess
-REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "config"))
+from repo_paths import COSMOS_DATA, REPO, WORKSPACE  # noqa: E402  (config/paths.env)
 S = f"{REPO}/results_v2.1.2_limma/grid_labels_full_2026-11-09"
-G = "/cosmos/data/aim2-annotation-grid-results/full_cells_2026-11-09"
-GRID = "/space/grp/rschwartz/rschwartz/aim2-reannotation/nf-annotation-grid"
-CACHE = "/cosmos/data/aim2-annotation-grid-cache"
+G = f"{COSMOS_DATA}/aim2-annotation-grid-results/full_cells_2026-11-09"
+GRID = f"{WORKSPACE}/aim2-reannotation/nf-annotation-grid"
+CACHE = f"{COSMOS_DATA}/aim2-annotation-grid-cache"
 
 
 def sha(f):

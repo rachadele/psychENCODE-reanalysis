@@ -20,10 +20,11 @@ import sys
 import numpy as np
 import pandas as pd
 
-REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO, WORKSPACE  # noqa: E402  (config/paths.env)
 R = f"{REPO}/results_v2.1.2_limma"
 S = f"{R}/merged_author_2026-11-09"
-NULL_REPO = "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/de_permutation_null"
+NULL_REPO = f"{WORKSPACE}/benchmark-post-hoc/de_permutation_null"
 D = f"{S}/fig4_inputs"
 sys.path.insert(0, f"{REPO}/bin")
 
@@ -50,7 +51,7 @@ def class_f1():
         cmap[lab] = cs.pop()
     pc = f"{D}/per_cohort_class"
     os.makedirs(pc, exist_ok=True)
-    h5 = "/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad"
+    h5 = f"{WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad"
     ann = f"{REPO}/results_v2.1.2/annotation"
     for s in STUDIES:
         df, _ = load_cells(f"{h5}/{s}/{s}.h5ad", f"{ann}/{s}/predicted_celltypes/{s}_class_cell_type.tsv",

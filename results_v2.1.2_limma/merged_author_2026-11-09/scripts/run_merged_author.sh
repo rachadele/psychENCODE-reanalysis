@@ -11,16 +11,17 @@
 #   4. per-sample F1 vs merged author labels (bin/per_cohort_f1.py --merge_author)
 #   5. bin/merged_author_de_agreement.py
 set -euo pipefail
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+source "$(dirname "${BASH_SOURCE[0]}")/../../../config/load_paths.sh"  # path roots: config/paths.env
+REPO=${REPO_ROOT}
 R=$REPO/results_v2.1.2_limma
 S=$R/merged_author_2026-11-09
 MAP=$REPO/assets/author_to_pipeline_map.subclass.json
 ANN=$REPO/results_v2.1.2/annotation
-H5=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
-MEX=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/all_homo_sapiens_samples/mex
+H5=${WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
+MEX=${WORKSPACE}/get_gemma_data.nf/all_homo_sapiens_samples/mex
 OLDPB=$REPO/results/author_submitted_false/class/experiment_pseudobulks/gemma
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
-WORK=/space/scratch/rschwartz_psyrerun_work/merged_author_2026-11-09
+PY=${CONDA_ENVS}/scanpyenv/bin/python
+WORK=${SCRATCH_WORK}/merged_author_2026-11-09
 OUT=$S/pseudobulks/author_merged
 export PYTHONNOUSERSITE=1
 mkdir -p $OUT/experiment_pseudobulks $OUT/ct_pseudobulks $OUT/logs $S/logs

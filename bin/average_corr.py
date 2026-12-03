@@ -16,11 +16,14 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import re
 from utils import *
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 
 def parse_arguments():
   parser = argparse.ArgumentParser(description="aggreate pseudobulk matrices by cell type from Gemma data")
-  parser.add_argument("--corr_tables", type=str, nargs="+", default=["/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/gemma-vs-gemma-subclass/all_corr/Age_death/files/Age_death_pairwise_corr.tsv"
-                                                                     ,"/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/gemma-vs-gemma-subclass/all_corr/Biological_Sex_male_vs_female/files/Biological_Sex_male_vs_female_pairwise_corr.tsv"])
+  parser.add_argument("--corr_tables", type=str, nargs="+", default=[f"{REPO}/gemma-vs-gemma-subclass/all_corr/Age_death/files/Age_death_pairwise_corr.tsv"
+                                                                     ,f"{REPO}/gemma-vs-gemma-subclass/all_corr/Biological_Sex_male_vs_female/files/Biological_Sex_male_vs_female_pairwise_corr.tsv"])
   parser.add_argument("--annotation_level", type=str, default="class", help="Cell type annotation level: class or subclass")
   parser.add_argument("--f1_path", type=str, default=None, help="Path to label_metrics_stats_per_label.tsv for F1 score annotation")
   parser.add_argument("--params", type=str, required=True, help="Path to params JSON file containing gemma_to_gemma_map")

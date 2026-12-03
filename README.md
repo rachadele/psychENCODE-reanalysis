@@ -146,3 +146,7 @@ Merges at both levels: L2.3_IT, L4_IT, L5_IT, L6_IT, L6_IT_Car3 to the L2/3-6 IT
 ## Software environment
 
 Create the R env with `CONDA_CHANNEL_PRIORITY=strict conda env create -f envs/r-manuscript.yml` (conda-forge and bioconda only, R 4.3.3) or rebuild it exactly with `conda create -n r-manuscript --file envs/r-manuscript.lock.txt`; create the Python env with `conda env create -f envs/scanpyenv.yml`.
+
+## Paths
+
+We moved every absolute path out of the code. Paths inside this repo resolve from the repo root. Paths outside it (sibling repos under `WORKSPACE`, `/cosmos` data under `COSMOS_DATA`, the Nextflow scratch work dir `SCRATCH_WORK`, and conda envs under `CONDA_ENVS`) come from `config/paths.env`; an environment variable of the same name overrides the file. Python reads them through `config/repo_paths.py`, R through `config/repo_paths.R`, and shell scripts through `config/load_paths.sh`. Nextflow takes `--workspace` and `--conda_envs`. The defaults equal the locations used for the manuscript runs, so behavior did not change. `params.class.json`, `params.subclass.json` and the run manifests still record absolute paths as run records.

@@ -3,12 +3,15 @@ import argparse
 import glob
 import pandas as pd
 from functools import reduce
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 
 def parse_arguments():
   parser = argparse.ArgumentParser(description="aggreate pseudobulk matrices by cell type from Gemma data")
-  parser.add_argument("--pseudobulk_matrices", type=str, nargs="+", default = ["/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_author_submitted_false_from_gemma_true/experiment_pseudobulks/gemma/Velmeshev-2019.1/Velmeshev-2019.1_aggregated_gemma.tsv.gz",
-                                                                               "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_author_submitted_false_from_gemma_true/experiment_pseudobulks/gemma/MultiomeBrain/MultiomeBrain_aggregated_gemma.tsv.gz"])
-  parser.add_argument("--metadata_files", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/gemma/metadata",
+  parser.add_argument("--pseudobulk_matrices", type=str, nargs="+", default = [f"{REPO}/results_author_submitted_false_from_gemma_true/experiment_pseudobulks/gemma/Velmeshev-2019.1/Velmeshev-2019.1_aggregated_gemma.tsv.gz",
+                                                                               f"{REPO}/results_author_submitted_false_from_gemma_true/experiment_pseudobulks/gemma/MultiomeBrain/MultiomeBrain_aggregated_gemma.tsv.gz"])
+  parser.add_argument("--metadata_files", type=str, default=f"{REPO}/gemma/metadata",
                       help="Path to the metadata files from Gemma")
   parser.add_argument("--input_suffix", type=str, default="_aggregated_gemma.tsv.gz",
                       help="per-study file suffix stripped to get the study key")

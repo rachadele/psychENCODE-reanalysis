@@ -6,11 +6,14 @@ from functools import reduce
 import scanpy as sc
 import pandas as pd
 import numpy as np
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 
 def parse_arguments():
   parser = argparse.ArgumentParser(description="aggreate pseudobulk matrices by cell type from Gemma data")
-  parser.add_argument("--h5ad_files", type=str, nargs="+", default = ["/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results/experiment_pseudobulks/manual/DevBrain/DevBrain_pseudobulk.h5ad",
-                                                                      "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results/experiment_pseudobulks/manual/MultiomeBrain/MultiomeBrain_pseudobulk.h5ad"])
+  parser.add_argument("--h5ad_files", type=str, nargs="+", default = [f"{REPO}/results/experiment_pseudobulks/manual/DevBrain/DevBrain_pseudobulk.h5ad",
+                                                                      f"{REPO}/results/experiment_pseudobulks/manual/MultiomeBrain/MultiomeBrain_pseudobulk.h5ad"])
   parser.add_argument("--cell_type_column", type=str, default="cell_type") 
   if __name__ == "__main__":
     known_args, _ = parser.parse_known_args()

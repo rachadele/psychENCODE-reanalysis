@@ -6,11 +6,12 @@
 # evaluation_summary.nf run, scVI random forest, whole cortex, 500 cells per type, cutoff 0
 # (the pipeline's human default), extracted to benchmark_f1/ first.
 set -euo pipefail
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+source "$(dirname "${BASH_SOURCE[0]}")/../../config/load_paths.sh"  # path roots: config/paths.env
+REPO=${REPO_ROOT}
 R=$REPO/results_v2.1.2_limma
-E=/space/grp/rschwartz/rschwartz/evaluation_summary.nf/2024-07-01/homo_sapiens_three_classifier_cmc_only
+E=${WORKSPACE}/evaluation_summary.nf/2024-07-01/homo_sapiens_three_classifier_cmc_only
 F1=$R/benchmark_f1/label_f1_scvi_rf_whole_cortex_500_cutoff0.tsv
-/home/rschwartz/anaconda3/envs/scanpyenv/bin/python $REPO/bin/extract_benchmark_f1.py \
+${CONDA_ENVS}/scanpyenv/bin/python $REPO/bin/extract_benchmark_f1.py \
   --label_summary $E/100/dataset_id/SCT/gap_false/aggregated_results/files/label_results_summary.tsv.gz \
   --run_manifest $E/manifest.json \
   --method scvi_rf --reference "whole cortex" --subsample_ref 500 --cutoff 0 --out $F1
@@ -20,6 +21,6 @@ for L in class subclass; do
     --outdir $R --skip_de_analysis --f1_path $F1 \
     --pavlab_deseq_results "$R/author_submitted_false/$L/limma_voom/gemma/**tsv" \
     --author_label_deseq_results "$R/author_submitted_true/$L/limma_voom/gemma/**tsv" \
-    -w /space/scratch/rschwartz_psyrerun_work/comparison_limma -resume
+    -w ${SCRATCH_WORK}/comparison_limma -resume
 done
 echo COMPARISON FIGS DONE

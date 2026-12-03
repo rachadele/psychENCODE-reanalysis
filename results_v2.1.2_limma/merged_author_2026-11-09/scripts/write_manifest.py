@@ -2,7 +2,9 @@
 """manifest.json for the merged-author arm: code commit, sha256 of inputs, pseudobulks, DE results,
 comparison and agreement outputs, with modification times."""
 import datetime, glob, hashlib, json, os, subprocess
-REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "config"))
+from repo_paths import REPO, SCRATCH_WORK  # noqa: E402  (config/paths.env)
 R = f"{REPO}/results_v2.1.2_limma"
 S = f"{R}/merged_author_2026-11-09"
 def sha(f):
@@ -23,7 +25,7 @@ m = {
  "status": "pending Rachel's decision (docs/DE_AGREEMENT_DECISIONS.md, 2026-11-09)",
  "repo": {"branch": git("rev-parse", "--abbrev-ref", "HEAD"), "commit": git("rev-parse", "HEAD")},
  "tmux_session": "merged_author_de",
- "nextflow_work": "/space/scratch/rschwartz_psyrerun_work/merged_author_2026-11-09",
+ "nextflow_work": f"{SCRATCH_WORK}/merged_author_2026-11-09",
  "de": {"design": "~ Disorder + Age_death + PMI + Biological_Sex + X1000G_ancestry (one fit per type over all cohorts, no cohort term)",
         "method": "limma_voom, pipeline defaults as results_v2.1.2_limma/scripts/run_de.sh"},
  "inputs": rec([f"{REPO}/assets/author_to_pipeline_map.subclass.json", f"{REPO}/params.subclass.json",

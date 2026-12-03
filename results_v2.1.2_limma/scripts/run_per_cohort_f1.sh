@@ -1,11 +1,12 @@
 #!/bin/bash
 # Per-sample, per-cohort subclass F1 of pipeline v2.1.2 labels vs author labels (bin/per_cohort_f1.py).
 set -euo pipefail
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+source "$(dirname "${BASH_SOURCE[0]}")/../../config/load_paths.sh"  # path roots: config/paths.env
+REPO=${REPO_ROOT}
 ANN=$REPO/results_v2.1.2/annotation
-H5=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
+H5=${WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
 OUT=$REPO/results_v2.1.2_limma/de_agreement_vs_annotation/per_cohort
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
+PY=${CONDA_ENVS}/scanpyenv/bin/python
 mkdir -p $OUT/logs
 export PYTHONNOUSERSITE=1 REPO ANN H5 OUT PY
 run() {

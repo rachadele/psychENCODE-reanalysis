@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """manifest/manifest.json for results_v2.1.2_limma: inputs (sha256), code commit, params, checks, summaries."""
 import datetime, glob, hashlib, json, subprocess
-REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import REPO, WORKSPACE  # noqa: E402  (config/paths.env)
 R = f"{REPO}/results_v2.1.2_limma"
-O = "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/results_v2.1.2_limma"
+O = f"{WORKSPACE}/psychENCODE-author-de-comparison/results_v2.1.2_limma"
 sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
 prev = json.load(open(f"{REPO}/results_v2.1.2/manifest/manifest.json"))
 git = lambda *a: subprocess.check_output(["git", "-C", REPO, *a], text=True).strip()

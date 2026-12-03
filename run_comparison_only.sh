@@ -1,9 +1,10 @@
 #!/bin/bash
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/./config/load_paths.sh"  # path roots: config/paths.env
 
-cd /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+cd ${REPO_ROOT}
 
-F1_PATH="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/source_data/label_metrics_stats_per_label.tsv"
+F1_PATH="${REPO_ROOT}/source_data/label_metrics_stats_per_label.tsv"
 
 echo "Running comparison-only: class level"
 nextflow run main.nf \

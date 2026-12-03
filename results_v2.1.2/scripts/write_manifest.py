@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Write results_v2.1.2/manifest/manifest.json: inputs sha256, pipeline tag, params, code commits."""
 import datetime, glob, hashlib, json, os, subprocess
-RA = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import REPO, WORKSPACE  # noqa: E402  (config/paths.env)
+RA = REPO
 R = f"{RA}/results_v2.1.2"
-P = "/space/grp/rschwartz/rschwartz/sc-annotation-pipeline-v212"
+P = f"{WORKSPACE}/sc-annotation-pipeline-v212"
 git = lambda d, *a: subprocess.run(["git", "-C", d, *a], capture_output=True, text=True).stdout.strip()
 def sha(f):
     h = hashlib.sha256()

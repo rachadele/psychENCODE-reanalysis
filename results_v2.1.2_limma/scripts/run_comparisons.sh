@@ -5,11 +5,12 @@
 #    unchanged; pipeline-label arms exposed under author names through the label map, as in
 #    psychENCODE-author-de-comparison/results_v2.1.2/scripts/run_author_deg_comparison.sh)
 set -euo pipefail
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+source "$(dirname "${BASH_SOURCE[0]}")/../../config/load_paths.sh"  # path roots: config/paths.env
+REPO=${REPO_ROOT}
 R=$REPO/results_v2.1.2_limma
-T=/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison
+T=${WORKSPACE}/psychENCODE-author-de-comparison
 O=$T/results_v2.1.2_limma
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
+PY=${CONDA_ENVS}/scanpyenv/bin/python
 export PYTHONNOUSERSITE=1
 mkdir -p $R/comparison $O
 # masked pipeline-label DESeq2 from results_v2.1.2/qc_masked (inputs identical, checks/summary.json)

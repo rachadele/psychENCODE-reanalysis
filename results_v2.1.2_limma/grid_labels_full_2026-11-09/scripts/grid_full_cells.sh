@@ -10,17 +10,18 @@
 # 'sample' column). Then writes one CTA table per cohort and config (bin/grid_cta_from_classified.py).
 # Skips any output that exists; never writes to the existing grid results.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../../../config/load_paths.sh"  # path roots: config/paths.env
 C=${1:-"CMC MultiomeBrain SZBDMulti-Seq"}
-GRID=/space/grp/rschwartz/rschwartz/aim2-reannotation/nf-annotation-grid
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
-G=/cosmos/data/aim2-annotation-grid-results/full_cells_2026-11-09
-H5=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
-MODEL=/cosmos/data/aim2-annotation-grid-cache/scvi_model/homo_sapiens/2024-07-01/scvi-homo_sapiens-2024-07-01
-REFS=/cosmos/data/aim2-annotation-grid-cache/refs/homo_sapiens/2024-07-01/brain/dataset_id/sub_100/refs
-RELABEL=/space/grp/rschwartz/rschwartz/annotation-benchmark/meta/census_map_human.tsv
-GENES=/space/grp/rschwartz/rschwartz/annotation-benchmark/assets/gemma_genes.tsv
+GRID=${WORKSPACE}/aim2-reannotation/nf-annotation-grid
+REPO=${REPO_ROOT}
+G=${COSMOS_DATA}/aim2-annotation-grid-results/full_cells_2026-11-09
+H5=${WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
+MODEL=${COSMOS_DATA}/aim2-annotation-grid-cache/scvi_model/homo_sapiens/2024-07-01/scvi-homo_sapiens-2024-07-01
+REFS=${COSMOS_DATA}/aim2-annotation-grid-cache/refs/homo_sapiens/2024-07-01/brain/dataset_id/sub_100/refs
+RELABEL=${WORKSPACE}/annotation-benchmark/meta/census_map_human.tsv
+GENES=${WORKSPACE}/annotation-benchmark/assets/gemma_genes.tsv
 KEYS="subclass class family global"
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
+PY=${CONDA_ENVS}/scanpyenv/bin/python
 export PYTHONNOUSERSITE=1
 mkdir -p $G/logs
 
