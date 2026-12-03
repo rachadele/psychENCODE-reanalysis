@@ -17,4 +17,6 @@ for SET in 8 10; do
 done
 bash $S/04_run_de.sh 10 deseq2 >> $L/run_all.log 2>&1
 for SET in 10 8; do bash $S/05_downstream.sh $SET >> $L/run_all.log 2>&1; done
+$PY $S/07_compare_figs.py >> $L/run_all.log 2>&1
+$PY $S/06_numbers.py > $L/numbers.log 2>&1
 echo "ALL DONE $(date -Is)" | tee -a $L/run_all.log
