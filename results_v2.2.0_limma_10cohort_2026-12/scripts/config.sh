@@ -35,7 +35,9 @@ is_new() { grep -qx "$1" $COHORTS_2; }
 h5()   { if is_new $1; then echo $H5_2/$1/$1.h5ad; else echo $H5_8/$1/$1.h5ad; fi; }
 ann()  { if is_new $1; then echo $ANN2/$1; else echo $OUT/annotation_ann8_rowid/$1; fi; }   # ANN8 re-keyed to h5ad rows by 02a_remap_ann8.py
 mexf() { local d; if is_new $1; then d=$MEX_2/$1; else d=$MEX_8/$1; fi; echo $d/$(ls $d | head -1)/features.tsv.gz; }
-rows() { is_new $1 && return 0; echo "--gemma_rows $OLDPB/$1/${1}_aggregated_gemma.tsv.gz"; }
+# gene rows (Probe -> "SYMBOL [NCBI ID=..]") as in the earlier Gemma pseudobulks, so symbols agree across cohorts;
+# LIBD/IsoHuB use the union of the eight cohorts' rows (meta/gemma_rows_union.tsv.gz, 21,368 genes, no conflicts)
+rows() { if is_new $1; then echo "--gemma_rows $META/gemma_rows_union.tsv.gz"; else echo "--gemma_rows $OLDPB/$1/${1}_aggregated_gemma.tsv.gz"; fi; }
 cohorts() { case $1 in 8) cat $COHORTS_8;; 10) cat $COHORTS_10;; *) echo "set must be 8 or 10" >&2; exit 2;; esac; }
 export -f is_new h5 ann mexf rows
 export ROOT REPO OUT S PY GGD H5_8 MEX_8 DL2 H5_2 MEX_2 ANN2 ANN8 P220 OLDPB META MAP_SUB COHORTS_2 COHORTS_8 COHORTS_10 WORK
