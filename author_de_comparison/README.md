@@ -62,3 +62,7 @@ conda run -n scanpyenv python bin/compare_de_results.py \
 ## Software environment
 
 Create the conda env with `conda env create -f envs/scanpyenv.yml`.
+
+## Paths
+
+We moved every absolute path out of the code. Paths inside this repo resolve from the repo root. Sibling repos (psychENCODE-reanalysis, benchmark-post-hoc) sit under `WORKSPACE` and conda envs under `CONDA_ENVS`; both come from `config/paths.env`, and an environment variable of the same name overrides the file. Python reads them through `config/repo_paths.py` and shell scripts through `config/load_paths.sh`. The defaults equal the locations used for the manuscript runs, so behavior did not change.

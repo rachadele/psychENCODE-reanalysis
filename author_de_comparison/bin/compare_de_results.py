@@ -25,6 +25,8 @@ import matplotlib.lines as mlines
 from figure_style import (AX, CLASS_COLORS, EDGE, LET, MM, TXT, cell_class, check_layout, class_sort_key,
                           contrast_display, ct_display, load_null, pooled_label, null_density_rows, null_legend,
                           null_legend_handles)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import WORKSPACE  # noqa: E402  (config/paths.env)
 
 # panel B of the signed Wald figure (sc-manuscript Figure S7): the three arms of de_permutation_null
 NULL_ARMS = [("author_labels", "Author\nlabels"), ("pipeline_subclass", "Pipeline\nsubclass"),
@@ -306,10 +308,10 @@ def parse_args():
     p.add_argument("--null_dir", default=None,
                    help="benchmark-post-hoc/de_permutation_null: add panel B (matched vs mismatched pairs) "
                         "to the signed Wald heatmap")
-    p.add_argument("--f1_tsv", default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/"
+    p.add_argument("--f1_tsv", default=f"{WORKSPACE}/psychENCODE-reanalysis/"
                    "results_v2.1.2_limma/de_agreement_vs_annotation/celltype_f1_cells.tsv",
                    help="subclass annotation F1 per author type (celltype_f1_cells.tsv, scheme author)")
-    p.add_argument("--class_f1_tsv", default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/"
+    p.add_argument("--class_f1_tsv", default=f"{WORKSPACE}/psychENCODE-reanalysis/"
                    "results_v2.1.2_limma/de_agreement_vs_annotation/celltype_f1_cells_class.tsv",
                    help="class annotation F1 per author type (class_f1_de_donors.py)")
     p.add_argument("--agreement_dir", default=None,
