@@ -7,6 +7,8 @@ h5ad row names (0, 1, ...). Each (sample_id, Gemma cell id) is joined to (sample
 h5ad used by the v2.1.2 run; the join must be one to one and cover every cell, else the cohort fails.
 Writes $OUT/annotation_ann8_rowid/<c>/{predicted_celltypes,qc}/ and $OUT/checks/remap_<c>.json with
 label agreement and mask counts against the v2.1.2 annotation. Skips a cohort whose ANN8 files are absent.
+QC_OVERRIDE="<cohort>=<subdir>[,...]" reads that cohort's mask and CLC from <ANN8>/<c>/<subdir>/ instead of qc/
+(UCLA-ASD: qc_drop1203497, per-sample QC after dropping sample 1203497; approved by Rachel 2026-12-03).
 Usage: 02a_remap_ann8.py [cohort ...]  (default: all eight)"""
 import json, os, sys
 import anndata as ad
@@ -16,11 +18,14 @@ OUT, REPO, ANN8, H5_8 = (os.environ[k] for k in ("OUT", "REPO", "ANN8", "H5_8"))
 OLD = f"{REPO}/results_v2.1.2/annotation"
 DST = f"{OUT}/annotation_ann8_rowid"
 cohorts = sys.argv[1:] or open(os.environ["COHORTS_8"]).read().split()
+QC_SUB = dict(x.split("=") for x in os.environ.get("QC_OVERRIDE", "").split(",") if x)
 files = {"predicted_celltypes": ["class", "subclass", "family"], "qc": ["mask", "clc"]}
 rc = 0
 for c in cohorts:
     src = {f"{lv}": f"{ANN8}/{c}/predicted_celltypes/{c}_{lv}_cell_type.tsv" for lv in files["predicted_celltypes"]}
-    src.update({k: f"{ANN8}/{c}/qc/{c}_{k}.tsv" for k in files["qc"]})
+    src.update({k: f"{ANN8}/{c}/{QC_SUB.get(c, 'qc')}/{c}_{k}.tsv" for k in files["qc"]})
+    if c in QC_SUB and not os.path.exists(src["clc"]):   # override dir without a CLC file: keep the qc/ one
+        src["clc"] = f"{ANN8}/{c}/qc/{c}_clc.tsv"
     if not all(os.path.exists(p) for p in src.values()):
         print(f"{c}: v2.2.0 outputs not there yet"); continue
     if os.path.exists(f"{OUT}/checks/remap_{c}.json"):
@@ -28,7 +33,7 @@ for c in cohorts:
     obs = ad.read_h5ad(f"{H5_8}/{c}/{c}.h5ad", backed="r").obs
     key = pd.DataFrame({"sample_id": obs["sample_id"].astype(str).values,
                         "gemma_cell_id": obs["cell_id"].astype(str).values, "row": obs.index.astype(str)})
-    rep, ok = {"cohort": c, "ann8": f"{ANN8}/{c}", "h5ad": f"{H5_8}/{c}/{c}.h5ad"}, True
+    rep, ok = {"cohort": c, "ann8": f"{ANN8}/{c}", "qc_dir": QC_SUB.get(c, "qc"), "mask_file": src["mask"], "clc_file": src["clc"], "h5ad": f"{H5_8}/{c}/{c}.h5ad"}, True
     if key.duplicated(["sample_id", "gemma_cell_id"]).any():
         ok = False; rep["error"] = "h5ad (sample_id, cell_id) not unique"
     out = {}
