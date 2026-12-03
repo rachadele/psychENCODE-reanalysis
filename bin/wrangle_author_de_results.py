@@ -9,10 +9,12 @@ import numpy as np
 import sys
 import matplotlib.pyplot as plt
 import seaborn as sns
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 
 def parse_arguments():
   parser = argparse.ArgumentParser(description="aggreate pseudobulk matrices by cell type from Gemma data")
-  parser.add_argument("--author_degs", type=str, default = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/source_data/ASD_DEGcombined.csv")
+  parser.add_argument("--author_degs", type=str, default = f"{REPO}/source_data/ASD_DEGcombined.csv")
   parser.add_argument("--contrast", type=str, default = "ASD")
   if __name__ == "__main__":
     known_args, _ = parser.parse_known_args()

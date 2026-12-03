@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
-R=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_v2.1.2
-P=/space/grp/rschwartz/rschwartz/sc-annotation-pipeline-v212
+source "$(dirname "${BASH_SOURCE[0]}")/../../../config/load_paths.sh"  # path roots: config/paths.env
+R=${REPO_ROOT}/results_v2.1.2
+P=${WORKSPACE}/sc-annotation-pipeline-v212
 # Gemma must not be contacted: clear credentials from this shell
 unset GEMMA_USERNAME GEMMA_PASSWORD || true
 cd $R/annotation
@@ -13,7 +14,7 @@ nextflow run $P/main.nf -profile conda \
   -c run_config/resources.config \
   --study_paths run_config/study_paths.txt \
   --outdir $R/annotation \
-  -w /space/scratch/rschwartz_psyrerun_work -resume
+  -w ${SCRATCH_WORK} -resume
 echo "nextflow end: $(date -Is)"
 xargs -a run_config/study_paths.txt sha256sum > $R/manifest/input_h5ad_sha256_after.txt
 diff $R/manifest/input_h5ad_sha256_before.txt $R/manifest/input_h5ad_sha256_after.txt && echo "INPUTS UNCHANGED" || echo "INPUTS CHANGED"

@@ -9,15 +9,16 @@
 # The existing DE pools eight cohorts; these arms pool three, so the author reference is rebuilt
 # on the same three cohorts. Nothing under results_v2.1.2_limma outside this folder is written.
 set -euo pipefail
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+source "$(dirname "${BASH_SOURCE[0]}")/../../../config/load_paths.sh"  # path roots: config/paths.env
+REPO=${REPO_ROOT}
 R=$REPO/results_v2.1.2_limma
 S=$R/grid_labels_full_2026-11-09
-G=/cosmos/data/aim2-annotation-grid-results/full_cells_2026-11-09
+G=${COSMOS_DATA}/aim2-annotation-grid-results/full_cells_2026-11-09
 ANN=$REPO/results_v2.1.2/annotation
-H5=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
-MEX=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/all_homo_sapiens_samples/mex
+H5=${WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
+MEX=${WORKSPACE}/get_gemma_data.nf/all_homo_sapiens_samples/mex
 OLDPB=$REPO/results/author_submitted_false/class/experiment_pseudobulks/gemma
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
+PY=${CONDA_ENVS}/scanpyenv/bin/python
 COH="CMC MultiomeBrain SZBDMulti-Seq"
 export PYTHONNOUSERSITE=1
 declare -A CFG=([grid_knn_smartseq]=scvi_knn__Human_Multiple_Cortical_Areas_SMART-seq__cutoff0__gapfalse
@@ -64,6 +65,6 @@ for arm in author_3cohort v212_3cohort grid_rf_aggregated grid_knn_smartseq; do
   else in="--pavlab_ct_pseudobulks $S/pseudobulks/$arm/ct_pseudobulks"; fi
   nextflow run $REPO/main.nf -params-file $REPO/params.subclass.json -profile conda \
     -c $R/scripts/slurm.config --outdir $S/de/$arm --skip_comparison --de_method limma_voom $in \
-    -w /space/scratch/rschwartz_psyrerun_work/grid_labels_full_2026-11-09 -resume > $S/logs/nf_de_$arm.log 2>&1
+    -w ${SCRATCH_WORK}/grid_labels_full_2026-11-09 -resume > $S/logs/nf_de_$arm.log 2>&1
 done
 echo "GRID DE DONE"

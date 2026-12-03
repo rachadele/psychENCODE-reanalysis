@@ -35,8 +35,10 @@ import os
 import subprocess
 
 import pandas as pd
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 
-REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
 R = f"{REPO}/results_v2.1.2_limma"
 M = f"{R}/merged_author_2026-11-09"
 OUT = f"{REPO}/subtype_vs_pooled"

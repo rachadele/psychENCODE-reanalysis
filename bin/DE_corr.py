@@ -10,6 +10,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 from scipy.stats import rankdata, spearmanr
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 plt.rcParams.update({'font.size': 36, 'axes.titlesize': 40, 'axes.labelsize': 36, 'xtick.labelsize': 32, 'ytick.labelsize': 32, 'legend.fontsize': 28})
 
 
@@ -17,8 +20,8 @@ def parse_arguments():
   parser = argparse.ArgumentParser(description="aggreate pseudobulk matrices by cell type from Gemma data")
   parser.add_argument("--contrast", type=str, default="Schizophrenia",
 					  help="Contrast to use for DE analysis")
-  parser.add_argument("--author_results", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results/author_contrasts/Schizophrenia/Schizophrenia_L2.3.IT_degs.tsv")
-  parser.add_argument("--pavlab_results", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results/DESeq2/manual/L2_3-6intratelencephalicprojectingglutamatergicneuron/Disorder_Schizophrenia_vs_Control/results.tsv")
+  parser.add_argument("--author_results", type=str, default=f"{REPO}/results/author_contrasts/Schizophrenia/Schizophrenia_L2.3.IT_degs.tsv")
+  parser.add_argument("--pavlab_results", type=str, default=f"{REPO}/results/DESeq2/manual/L2_3-6intratelencephalicprojectingglutamatergicneuron/Disorder_Schizophrenia_vs_Control/results.tsv")
   if __name__ == "__main__":
     known_args, _ = parser.parse_known_args()
     return known_args

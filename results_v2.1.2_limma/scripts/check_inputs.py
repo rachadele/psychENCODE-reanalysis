@@ -8,7 +8,8 @@
 3. rebuilt masked pipeline-label cell-type matrices identical to results_v2.1.2/qc_masked."""
 import glob, gzip, json, os, sys
 import numpy as np, pandas as pd
-REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 R = f"{REPO}/results_v2.1.2_limma"
 os.makedirs(f"{R}/checks", exist_ok=True)
 studies = open(f"{REPO}/shortnames.txt").read().split()

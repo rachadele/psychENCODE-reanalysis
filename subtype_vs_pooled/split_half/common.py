@@ -1,9 +1,12 @@
 """Shared paths and type lists for the split-half analysis (same sources as ../subtype_vs_pooled.py)."""
-REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import REPO, SCRATCH_WORK  # noqa: E402  (config/paths.env)
 R = f"{REPO}/results_v2.1.2_limma"
 M = f"{R}/merged_author_2026-11-09"
 OUT = f"{REPO}/subtype_vs_pooled/split_half"
-WORK = "/space/scratch/rschwartz_psyrerun_work/split_half"
+WORK = f"{SCRATCH_WORK}/split_half"
 META_DIR = f"{REPO}/gemma/metadata"
 DE = {"author": f"{R}/author_submitted_true/subclass/limma_voom/gemma",
       "merged": f"{M}/author_submitted_true/subclass/limma_voom/gemma",

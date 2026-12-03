@@ -15,12 +15,15 @@ from functools import reduce
 import scanpy as sc
 import pandas as pd
 import numpy as np
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 
 def parse_arguments():
   parser = argparse.ArgumentParser(description="aggreate pseudobulk matrices by cell type from Gemma data")
-  parser.add_argument("--h5ad_file", type=str, default = "//space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/work/22/8d95864b44a1af5a95d97bfe97d403/MultiomeBrain.h5ad")
+  parser.add_argument("--h5ad_file", type=str, default = f"{REPO}/work/22/8d95864b44a1af5a95d97bfe97d403/MultiomeBrain.h5ad")
   parser.add_argument("--cell_type_column", type=str, default="cell_type")
-  parser.add_argument("--annotation_file", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/work/22/8d95864b44a1af5a95d97bfe97d403/MultiomeBrain_class_cell_type.tsv", help="Optional cell type annotation file to join with metadata (must have sample_id and cell_id columns)")
+  parser.add_argument("--annotation_file", type=str, default=f"{REPO}/work/22/8d95864b44a1af5a95d97bfe97d403/MultiomeBrain_class_cell_type.tsv", help="Optional cell type annotation file to join with metadata (must have sample_id and cell_id columns)")
   if __name__ == "__main__":
     known_args, _ = parser.parse_known_args()
     return known_args
