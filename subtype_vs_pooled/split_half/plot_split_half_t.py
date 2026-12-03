@@ -20,9 +20,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import WORKSPACE  # noqa: E402  (config/paths.env)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PALETTE_TSV = "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/manuscript_palette.tsv"
+PALETTE_TSV = f"{WORKSPACE}/benchmark-post-hoc/manuscript_palette.tsv"
 IN = {k: os.path.join(HERE, f) for k, f in
       [("rho", "rho_per_contrast.tsv"), ("summary", "summary.tsv"), ("se", "se_ratio_per_contrast.tsv")]}
 OUT_PNG = os.path.join(HERE, "split_half_t.png")

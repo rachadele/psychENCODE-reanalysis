@@ -2,7 +2,10 @@
 """Cells per cohort x cell type (v2.1.2) and whether the label existed in the 2.0.0 Gemma pseudobulks."""
 import gzip, glob, os
 import pandas as pd
-RA = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
+RA = REPO
 R = f"{RA}/results_v2.1.2"
 renamed = {"vascular": "brain.vascular.cell", "vip.GABAergic.cortical.interneuron": "VIP.GABAergic.interneuron"}
 rows = []

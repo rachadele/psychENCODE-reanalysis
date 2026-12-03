@@ -5,14 +5,15 @@
 #   author_nomask: author labels, no mask, no nnz; only to check the cell_id labels against
 #   the Gemma author-label pseudobulks of the earlier run.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../../config/load_paths.sh"  # path roots: config/paths.env
 ARM=$1
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+REPO=${REPO_ROOT}
 OUT=$REPO/results_v2.1.2_limma/pseudobulks/$ARM
 ANN=$REPO/results_v2.1.2/annotation
-H5=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
-MEX=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/all_homo_sapiens_samples/mex
+H5=${WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
+MEX=${WORKSPACE}/get_gemma_data.nf/all_homo_sapiens_samples/mex
 OLDPB=$REPO/results/author_submitted_false/class/experiment_pseudobulks/gemma
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
+PY=${CONDA_ENVS}/scanpyenv/bin/python
 mkdir -p $OUT/experiment_pseudobulks $OUT/ct_pseudobulks $OUT/logs
 export PYTHONNOUSERSITE=1
 

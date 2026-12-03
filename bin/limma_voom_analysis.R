@@ -24,9 +24,12 @@ suppressPackageStartupMessages({
 })
 set.seed(42)
 
+.self <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+source(file.path(dirname(normalizePath(.self)), "..", "config", "repo_paths.R"))  # config/paths.env
+
 parser <- argparse::ArgumentParser(description = "limma-voom DE on a pseudobulk matrix (Gemma method)")
 parser$add_argument("--pseudobulk_matrix", required = TRUE, help = "<ct>_pseudobulk_matrix.tsv.gz")
-parser$add_argument("--metadata", default = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/gemma/metadata",
+parser$add_argument("--metadata", default = paste0(repo_root(), "/gemma/metadata"),
                     help = "directory of <cohort>_sample_meta.tsv files")
 parser$add_argument("--cell_type", required = TRUE)
 parser$add_argument("--gene_ncells", default = NULL,

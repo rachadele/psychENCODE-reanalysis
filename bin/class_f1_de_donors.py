@@ -21,6 +21,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from per_cohort_f1 import load_cells, per_sample_f1  # noqa: E402
 from de_agreement_vs_annotation import de_donor_table  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import WORKSPACE  # noqa: E402  (config/paths.env)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STUDIES = ["CMC", "DevBrain", "MultiomeBrain", "PTSDBrainomics", "SZBDMulti-Seq", "UCLA-ASD",
@@ -37,7 +39,7 @@ def sha256(path):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--h5ad_dir", default="/space/grp/rschwartz/rschwartz/get_gemma_data.nf/"
+    p.add_argument("--h5ad_dir", default=f"{WORKSPACE}/get_gemma_data.nf/"
                    "psychencode.txt_author_false_process_samples_false/h5ad")
     p.add_argument("--annotation_dir", default=os.path.join(ROOT, "results_v2.1.2", "annotation"))
     p.add_argument("--label_map", default=os.path.join(ROOT, "assets", "author_to_pipeline_map.class.json"))

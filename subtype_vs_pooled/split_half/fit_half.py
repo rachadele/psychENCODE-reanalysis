@@ -17,8 +17,10 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CONTRASTS, META_DIR, OUT, PB, REPO, WORK  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import CONDA_ENVS  # noqa: E402  (config/paths.env)
 
-RSCRIPT = "/home/rschwartz/anaconda3/envs/r4.3/bin/Rscript"
+RSCRIPT = f"{CONDA_ENVS}/r4.3/bin/Rscript"
 
 
 def main(scheme, ct, seed, half):

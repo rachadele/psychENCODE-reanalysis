@@ -4,15 +4,16 @@
 # DESEQ2_ANALYSIS_GEMMA; only GET_GEMMA_PSEUDOBULKS is replaced by bin/build_local_pseudobulks.py.
 # Usage: run_de_local.sh <level: class|subclass> <variant: nomask|mask>
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../../config/load_paths.sh"  # path roots: config/paths.env
 LEVEL=$1; VARIANT=$2
-REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+REPO=${REPO_ROOT}
 R=$REPO/results_v2.1.2
 ANN=$R/annotation
-H5=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
-MEX=/space/grp/rschwartz/rschwartz/get_gemma_data.nf/all_homo_sapiens_samples/mex
+H5=${WORKSPACE}/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad
+MEX=${WORKSPACE}/get_gemma_data.nf/all_homo_sapiens_samples/mex
 OLDPB=$REPO/results/author_submitted_false/class/experiment_pseudobulks/gemma
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
-RS=/home/rschwartz/anaconda3/envs/r4.3/bin/Rscript
+PY=${CONDA_ENVS}/scanpyenv/bin/python
+RS=${CONDA_ENVS}/r4.3/bin/Rscript
 if [ "$VARIANT" = nomask ]; then OUT=$R/author_submitted_false/$LEVEL; else OUT=$R/qc_masked/author_submitted_false/$LEVEL; fi
 mkdir -p $OUT/experiment_pseudobulks/local $OUT/ct_pseudobulks/local $OUT/DESeq2/gemma $OUT/logs
 export PYTHONNOUSERSITE=1

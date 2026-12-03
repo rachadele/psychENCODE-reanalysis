@@ -26,6 +26,9 @@ import numpy as np
 import pandas as pd
 
 from utils import _repel_labels, author_display
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import WORKSPACE  # noqa: E402  (config/paths.env)
 
 TXT, AX, LET = 10, 12, 14
 mpl.rcParams.update({
@@ -55,7 +58,7 @@ MM = 1 / 25.4
 # figure; MANUSCRIPT_PALETTE overrides the path): shades of one hue group per family, checked for
 # colour-vision deficiencies (benchmark-post-hoc/palette_cvd_check.py).
 PALETTE_TSV = os.environ.get("MANUSCRIPT_PALETTE",
-                             "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/manuscript_palette.tsv")
+                             f"{WORKSPACE}/benchmark-post-hoc/manuscript_palette.tsv")
 CLASS_ORDER = ["L2/3-6 IT", "Deep layer non-IT", "LAMP5", "VIP", "SNCG", "PAX6", "PVALB", "SST",
                "Chandelier", "OPC", "Oligodendrocyte", "Astrocyte", "Microglia", "Immune", "Vascular"]
 

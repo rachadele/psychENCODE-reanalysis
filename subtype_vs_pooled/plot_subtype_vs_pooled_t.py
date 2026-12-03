@@ -20,10 +20,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import WORKSPACE  # noqa: E402  (config/paths.env)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PALETTE_TSV = os.environ.get("MANUSCRIPT_PALETTE",
-                             "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/manuscript_palette.tsv")
+                             f"{WORKSPACE}/benchmark-post-hoc/manuscript_palette.tsv")
 IN_PAIR = os.path.join(HERE, "pairwise_rho.tsv")
 IN_SUM = os.path.join(HERE, "summary.tsv")
 IN_CELLS = os.path.join(HERE, "cells_per_donor.tsv")

@@ -2,8 +2,9 @@
 # Split-half limma-voom DE: 15 types x 2 halves per seed. Resumable (fit_half.py skips done fits).
 # Usage: run_split_half.sh "<seeds>" [parallel jobs]. Run in tmux session split_half_de.
 set -euo pipefail
-D=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/subtype_vs_pooled/split_half
-W=/space/scratch/rschwartz_psyrerun_work/split_half
+source "$(dirname "${BASH_SOURCE[0]}")/../../config/load_paths.sh"  # path roots: config/paths.env
+D=${REPO_ROOT}/subtype_vs_pooled/split_half
+W=${SCRATCH_WORK}/split_half
 SEEDS=${1:-"1 2 3 4 5 6 7 8 9 10"}; P=${2:-12}
 mkdir -p $W/logs
 cd $D

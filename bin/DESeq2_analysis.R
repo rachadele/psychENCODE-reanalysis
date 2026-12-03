@@ -19,12 +19,15 @@ base_theme <- theme(
   legend.key = element_rect(fill = "white", color = NA)
 )
 
+.self <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+source(file.path(dirname(normalizePath(.self)), "..", "config", "repo_paths.R"))  # config/paths.env
+
 parser = argparse::ArgumentParser(description = "Run DESeq2 analysis on pseudobulk matrix")
-parser$add_argument("--pseudobulk_matrix", type = "character", default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/work/8d/b5bc86c3709c83c30a573c6f8e5346/sncg.GABAergic.cortical.interneuron_pseudobulk_matrix.tsv.gz",
+parser$add_argument("--pseudobulk_matrix", type = "character", default=paste0(repo_root(), "/work/8d/b5bc86c3709c83c30a573c6f8e5346/sncg.GABAergic.cortical.interneuron_pseudobulk_matrix.tsv.gz"),
 					help = "Path to the pseudobulk matrix tsv gzipped file.")
 
 parser$add_argument("--metadata", type = "character",
-					default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/gemma/metadata",
+					default=paste0(repo_root(), "/gemma/metadata"),
 					help = "Path to metadata (directory if mode is gemma, or file if mode is manual).")
 
 parser$add_argument("--mode", type = "character", default="gemma",

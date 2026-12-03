@@ -12,21 +12,24 @@ import seaborn as sns
 from scipy.stats import rankdata, spearmanr
 from scipy.cluster.hierarchy import linkage, leaves_list
 from pathlib import Path
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import REPO  # noqa: E402  (config/paths.env)
 
 def parse_arguments():
   parser = argparse.ArgumentParser(description="aggreate pseudobulk matrices by cell type from Gemma data")
   parser.add_argument("--contrast", type=str, default="Schizophrenia", help="Contrast to use for DE analysis")
   parser.add_argument("--author_cell_type", type=str, default="Astrocyte", help="Cell type to use for author DE analysis")
   parser.add_argument("--pavlab_cell_type", type=str, default="astrocyte", help="Cell type to use for pavlab DE analysis")
-  parser.add_argument("--pavlab_de_results", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_author_submitted_false_from_gemma_false/DESeq2/manual/astrocyte/Disorder_Schizophrenia_vs_Control/Disorder_Schizophrenia_vs_Control_astrocyte_results.tsv")
-  parser.add_argument("--author_de_results", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_author_submitted_false_from_gemma_false/author_contrasts/Schizophrenia/files/Schizophrenia_Astro_degs.tsv")
-  parser.add_argument("--pavlab_pseudobulk", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_author_submitted_false_from_gemma_false/ct_pseudobulks/manual/astrocyte/astrocyte_pseudobulk_matrix.tsv.gz")
-  parser.add_argument("--author_pseudobulk", type=str, default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/source_data/pseudobulks/pseudobulk_expr/Astro.expr.bed.gz")
+  parser.add_argument("--pavlab_de_results", type=str, default=f"{REPO}/results_author_submitted_false_from_gemma_false/DESeq2/manual/astrocyte/Disorder_Schizophrenia_vs_Control/Disorder_Schizophrenia_vs_Control_astrocyte_results.tsv")
+  parser.add_argument("--author_de_results", type=str, default=f"{REPO}/results_author_submitted_false_from_gemma_false/author_contrasts/Schizophrenia/files/Schizophrenia_Astro_degs.tsv")
+  parser.add_argument("--pavlab_pseudobulk", type=str, default=f"{REPO}/results_author_submitted_false_from_gemma_false/ct_pseudobulks/manual/astrocyte/astrocyte_pseudobulk_matrix.tsv.gz")
+  parser.add_argument("--author_pseudobulk", type=str, default=f"{REPO}/source_data/pseudobulks/pseudobulk_expr/Astro.expr.bed.gz")
   parser.add_argument("--author_metadata", type=str,
-      default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/source_data/PEC2_sample_metadata.txt",
+      default=f"{REPO}/source_data/PEC2_sample_metadata.txt",
       help="Author metadata file in text format")
   parser.add_argument("--gemma_metadata", type=str,
-      default="/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/gemma/metadata",
+      default=f"{REPO}/gemma/metadata",
       help="Metadata directory for all GEMMA experiments")
   
   if __name__ == "__main__":
