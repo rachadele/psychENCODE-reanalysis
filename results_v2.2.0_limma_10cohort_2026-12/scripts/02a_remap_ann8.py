@@ -36,8 +36,14 @@ for c in cohorts:
         t = pd.read_csv(p, sep="\t", dtype=str)
         m = t.merge(key, left_on=["sample_id", "cell_id"], right_on=["sample_id", "gemma_cell_id"], how="outer",
                     indicator=True)
-        n_unmatched = int((m["_merge"] != "both").sum())
-        per_cell = len(t) if k != "clc" else len(t) / t["category"].nunique()
+        # cells of a sample absent from the h5ad (UCLA-ASD UPIT3152: 5 cells in Gemma now, none in the h5ad
+        # both runs counted from) cannot enter the pseudobulks; they are dropped and recorded. Any other
+        # unmatched cell fails the cohort.
+        absent = ~m["sample_id"].isin(set(key["sample_id"])) & (m["_merge"] == "left_only")
+        if absent.any():
+            rep[f"{k}_dropped_absent_sample"] = {s: int(n) for s, n in m.loc[absent, "sample_id"].value_counts().items()}
+        n_unmatched = int(((m["_merge"] != "both") & ~absent).sum())
+        per_cell = (len(t) - int(absent.sum())) if k != "clc" else (len(t) - int(absent.sum())) / t["category"].nunique()
         if n_unmatched or per_cell != len(key):
             ok = False; rep[f"{k}_unmatched"] = n_unmatched
         m = m[m["_merge"] == "both"].copy()
