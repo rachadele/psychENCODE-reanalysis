@@ -36,6 +36,9 @@ psychENCODE-reanalysis/
 │
 ├── bin/                             # R/Python scripts
 │
+├── author_de_comparison/            # Published (author) DE vs pipeline DE; Figure S10 producers
+│                                    # (merged from rachadele/psychENCODE-author-de-comparison, 2026-12-09)
+│
 └── deprecated/                      # Old workflow files (for reference)
 ```
 
