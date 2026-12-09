@@ -23,7 +23,9 @@ import sys
 
 import pandas as pd
 
-RA = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import WORKSPACE  # noqa: E402  (config/paths.env)
+RA = f"{WORKSPACE}/psychENCODE-reanalysis"
 sys.path.insert(0, os.path.join(RA, "bin"))
 from de_agreement_vs_annotation import rho_ci_row  # noqa: E402
 

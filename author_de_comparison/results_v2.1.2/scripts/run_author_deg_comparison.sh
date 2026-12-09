@@ -2,10 +2,11 @@
 # Runs bin/compare_de_results.py (unchanged) on pipeline-label DE results by exposing them
 # under author cell type names through a symlink tree, one tree per arm.
 set -euo pipefail
-T=/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison
-RA=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
+source "$(dirname "${BASH_SOURCE[0]}")/../../config/load_paths.sh"  # path roots: config/paths.env
+T=${REPO_ROOT}
+RA=${WORKSPACE}/psychENCODE-reanalysis
 O=$T/results_v2.1.2
-PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
+PY=${CONDA_ENVS}/scanpyenv/bin/python
 link_tree() {  # $1 our DESeq2 dir, $2 map json (or params json with gemma_to_gemma_map), $3 link root
   $PY -I - "$1" "$2" "$3" <<'PYEOF'
 import json, os, sys, glob

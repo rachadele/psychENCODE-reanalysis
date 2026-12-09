@@ -8,6 +8,9 @@ import re
 import matplotlib as mpl
 import matplotlib.patches as mpatches
 import numpy as np
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config"))
+from repo_paths import WORKSPACE  # noqa: E402  (config/paths.env)
 
 TXT, AX, LET = 10, 12, 14
 MM = 1 / 25.4
@@ -25,7 +28,7 @@ mpl.rcParams.update({
 # from the shared sc-manuscript palette (one TSV for every figure; MANUSCRIPT_PALETTE overrides the
 # path), checked for colour-vision deficiencies by benchmark-post-hoc/palette_cvd_check.py.
 PALETTE_TSV = os.environ.get("MANUSCRIPT_PALETTE",
-                             "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/manuscript_palette.tsv")
+                             f"{WORKSPACE}/benchmark-post-hoc/manuscript_palette.tsv")
 CLASS_ORDER = ["L2/3-6 IT", "Deep layer non-IT", "LAMP5", "VIP", "SNCG", "PAX6", "PVALB", "SST",
                "Chandelier", "OPC", "Oligodendrocyte", "Astrocyte", "Microglia", "Immune", "Vascular"]
 
@@ -39,7 +42,7 @@ def _class_colors():
 
 CLASS_COLORS = _class_colors()
 EDGE = "0.35"  # outline so the lightest class shades separate from white
-_RA_ASSETS = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/assets"
+_RA_ASSETS = f"{WORKSPACE}/psychENCODE-reanalysis/assets"
 _CLASS_LABEL = {  # pipeline class label -> class name (as PIPELINE_TO_BENCH["class"] in reanalysis utils)
     "astrocyte": "Astrocyte", "chandelier.pvalb.GABAergic.cortical.interneuron": "Chandelier",
     "brain.vascular.cell": "Vascular", "vascular": "Vascular", "immune": "Immune",
