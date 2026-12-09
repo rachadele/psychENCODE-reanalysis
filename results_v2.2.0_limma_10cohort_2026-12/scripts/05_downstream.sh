@@ -15,7 +15,7 @@ source "$(dirname "$0")/config.sh"
 SET=$1
 R=$OUT/de_${SET}cohort; M=$R/merged; PB=$OUT/pseudobulks
 # patched code from the add-libd-isohub worktrees of the two other repos (their main checkouts stay on main)
-T=$ROOT/psychENCODE-author-de-comparison-add-libd-isohub
+T=$ROOT/psychENCODE-reanalysis/author_de_comparison   # merged 2026-12-09; was the psychENCODE-author-de-comparison add-libd-isohub worktree
 O=$ROOT/psychENCODE-author-de-comparison/results_v2.2.0_limma_10cohort_2026-12/de_${SET}cohort
 BPH=$ROOT/benchmark-post-hoc-add-libd-isohub/de_permutation_null
 BPH_OLD=$ROOT/benchmark-post-hoc/de_permutation_null   # v2.1.2 null outputs (pass 1 only)
