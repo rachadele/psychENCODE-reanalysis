@@ -1,0 +1,9 @@
+	spearman_log2FoldChange	spearman_log2FoldChange	spearman_signed_wald	spearman_signed_wald	spearman_pvalue	spearman_pvalue	n_pairs
+	mean	median	mean	median	mean	median	
+arm							
+DESeq2_author_labels	0.443	0.454	0.456	0.474	0.166	0.161	72
+DESeq2_pipeline_v2.1.2_class	0.399	0.391	0.416	0.4	0.142	0.123	72
+DESeq2_pipeline_v2.1.2_subclass	0.413	0.418	0.428	0.43	0.15	0.145	72
+limma_voom_author_labels	0.447	0.45	0.492	0.5	0.181	0.172	72
+limma_voom_pipeline_v2.1.2_class	0.409	0.412	0.455	0.453	0.155	0.154	72
+limma_voom_pipeline_v2.1.2_subclass	0.419	0.425	0.465	0.48	0.163	0.164	72

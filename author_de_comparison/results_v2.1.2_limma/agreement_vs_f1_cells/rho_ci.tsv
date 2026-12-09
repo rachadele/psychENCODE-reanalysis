@@ -1,0 +1,7 @@
+arm	arm_label	f1_level	label	n	controlled_for	plain_rho	plain_p	plain_ci_low	plain_ci_high	partial_rho	partial_p	partial_ci_low	partial_ci_high
+limma_voom_author_labels	Author labels	subclass	F1, 20 types	20	log10 cells per donor	0.207519	0.379993	-0.258765	0.595366	-0.0511688	0.835203	-0.493899	0.412631
+limma_voom_author_labels	Author labels	subclass	Cells per donor, 20 types	20	F1	0.509774	0.021669	0.0868445	0.777012	0.478108	0.0384039	0.0305288	0.765977
+limma_voom_pipeline_v2.1.2_subclass	Pipeline subclass	subclass	F1, 20 types	20	log10 cells per donor	0.189474	0.423665	-0.276206	0.583104	-0.131975	0.59018	-0.553033	0.342783
+limma_voom_pipeline_v2.1.2_subclass	Pipeline subclass	subclass	Cells per donor, 20 types	20	F1	0.586466	0.00657062	0.194396	0.816965	0.575643	0.00990836	0.164425	0.816396
+limma_voom_pipeline_v2.1.2_class	Pipeline class	class	F1, 20 types	20	log10 cells per donor	0.348872	0.131663	-0.110746	0.685555	0.0619083	0.801217	-0.403651	0.502002
+limma_voom_pipeline_v2.1.2_class	Pipeline class	class	Cells per donor, 20 types	20	F1	0.712782	0.000420175	0.394784	0.878276	0.664855	0.00189816	0.301778	0.859507

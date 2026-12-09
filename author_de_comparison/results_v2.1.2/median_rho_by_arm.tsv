@@ -1,0 +1,6 @@
+arm	spearman_log2FoldChange	spearman_signed_wald	spearman_pvalue	n_pairs
+author_labels_2.0.0_subclass	0.454	0.464	0.154	72
+pipeline_v2.0.0_class	0.386	0.396	0.126	72
+pipeline_v2.0.0_subclass	0.407	0.425	0.141	72
+pipeline_v2.1.2_class	0.391	0.399	0.122	72
+pipeline_v2.1.2_subclass	0.41	0.419	0.144	72
