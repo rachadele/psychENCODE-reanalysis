@@ -3,8 +3,10 @@
 author type maps to, and report best and median over author types that share one pipeline label."""
 import json, os, sys
 import pandas as pd
-T = "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison"
-RA = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config"))
+from repo_paths import REPO, WORKSPACE  # noqa: E402  (config/paths.env)
+T = REPO
+RA = f"{WORKSPACE}/psychENCODE-reanalysis"
 O = f"{T}/results_v2.1.2"
 norm = lambda s: str(s).replace(".", "").replace("_", "").lower()
 arms = {  # arm -> (summary file, author->pipeline map or None)
