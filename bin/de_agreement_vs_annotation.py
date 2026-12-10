@@ -346,6 +346,11 @@ def main():
     p.add_argument("--combined_corr", required=True, help="subclass combined_filtered_corr.tsv")
     p.add_argument("--params", required=True)
     p.add_argument("--label_map", required=True, help="author -> pipeline subclass map JSON")
+    p.add_argument("--f1_label_map", default=None,
+                   help="author -> pipeline label map of the F1 side (per-sample F1 in --per_cohort_dir, CMC pooled "
+                        "F1 with --cta, benchmark F1, one-to-one types); default --label_map. The plain subclass map "
+                        "(vascular types separate) with a subclassvasc --label_map gives the 27-type F1 decided "
+                        "2026-12-10: DE agreement from the merged vascular label, F1 from the plain subclass level")
     p.add_argument("--benchmark_f1", required=True)
     p.add_argument("--h5ad", required=True)
     p.add_argument("--cta", required=True, help="<study>_subclass_cell_type.tsv (pipeline v2.1.2)")
@@ -376,20 +381,24 @@ def main():
     assert a.class_cell_counts != a.pipeline_cell_counts
 
     label_map = load_label_map(a.params, a.label_map)
+    a.f1_label_map = a.f1_label_map or a.label_map
+    f1_map = load_label_map(a.params, a.f1_label_map)
+    assert set(f1_map) == set(label_map), "--f1_label_map and --label_map must cover the same author types"
     combined = pd.read_csv(a.combined_corr, sep="\t")
     pivot = contrast_pivot(combined, label_map, a.metric)
     tab = pd.DataFrame({"ct_author": pivot.columns, "display_name": [author_display(c) for c in pivot.columns],
                         "pipeline_label": [label_map[c] for c in pivot.columns],
                         "mean_rho": pivot.mean().values, "n_contrasts": pivot.notna().sum().values})
-    a2l = dict(zip(tab["ct_author"], tab["pipeline_label"]))
+    tab["f1_pipeline_label"] = tab["ct_author"].map(f1_map)
+    a2l = dict(zip(tab["ct_author"], tab["f1_pipeline_label"]))
     bf1 = load_benchmark_f1(a.benchmark_f1, a.level, a2l)
     own = own_label_types(a2l, a.level)
     tab["benchmark_f1"] = tab["ct_author"].map(bf1)
     tab["benchmark_own_label"] = tab["ct_author"].isin(own)
     # strict one-to-one: the type's pipeline label pools no other author type
-    tab["one_to_one_strict"] = tab["pipeline_label"].map(tab["pipeline_label"].value_counts()) == 1
+    tab["one_to_one_strict"] = tab["f1_pipeline_label"].map(tab["f1_pipeline_label"].value_counts()) == 1
 
-    f1_df, cell_info = cmc_f1(a.h5ad, a.cta, a.mask, label_map)
+    f1_df, cell_info = cmc_f1(a.h5ad, a.cta, a.mask, f1_map)
     tab = tab.merge(f1_df.drop(columns="pipeline_label"), on="ct_author", how="left")
     sa = support(a.author_cell_counts, a.study, "author")
     sp = support(a.pipeline_cell_counts, a.study, "pipeline")
@@ -402,7 +411,7 @@ def main():
     y = tab["mean_rho"]
     logs = tab["log10_author_median_cells"]
     # author types whose pipeline label pools several author types
-    n_per_label = tab["pipeline_label"].map(tab["pipeline_label"].value_counts())
+    n_per_label = tab["f1_pipeline_label"].map(tab["f1_pipeline_label"].value_counts())
     tab["pooled_pipeline_label"] = n_per_label > 1
     subsets = {
         "all": pd.Series(True, index=tab.index),
@@ -460,6 +469,14 @@ def main():
     f1_cells = de_donor_table(a.per_cohort_dir, a.meta_dir,
                               {"author": a.author_cell_counts, "pipeline_subclass": a.pipeline_cell_counts,
                                "pipeline_class": a.class_cell_counts}, label_map)
+    # the per-sample F1 must have been computed under the F1 map (per_cohort_f1.py --label_map)
+    import glob
+    ps_lab = pd.concat([pd.read_csv(f, sep="\t", usecols=["ct_author", "pipeline_label"])
+                        for f in sorted(glob.glob(os.path.join(a.per_cohort_dir, "*_per_sample_f1.tsv")))])
+    ps_lab = ps_lab[ps_lab["ct_author"].isin(f1_map)].drop_duplicates()
+    bad = ps_lab[ps_lab["pipeline_label"] != ps_lab["ct_author"].map(f1_map)]
+    if len(bad):
+        raise SystemExit("per-sample F1 in --per_cohort_dir was not computed under --f1_label_map:\n" + bad.to_string())
     sfx = "" if a.support_rule == "de_donors" else f"_{a.support_rule}"
     f1_cells.to_csv(os.path.join(a.outdir, "celltype_f1_cells.tsv"), sep="\t", index=False, float_format="%.6g")
     rho_ci, tests_pc, mm, cmap, pt = per_cohort_analysis(combined, label_map, a.metric, tab, a.per_cohort_dir,
@@ -492,7 +509,7 @@ def main():
                      ("meta", os.path.join(a.meta_dir, "*_sample_meta.tsv"))):
         for f in sorted(glob.glob(pat)):
             prov["inputs"][f"{key}/{os.path.basename(f)}"] = {"path": os.path.abspath(f), "sha256": sha256(f)}
-    for k in ("combined_corr", "label_map", "benchmark_f1", "cta", "mask", "author_cell_counts", "pipeline_cell_counts",
+    for k in ("combined_corr", "label_map", "f1_label_map", "benchmark_f1", "cta", "mask", "author_cell_counts", "pipeline_cell_counts",
               "class_cell_counts"):
         f = getattr(a, k)
         prov["inputs"][k] = {"path": os.path.abspath(f), "sha256": sha256(f),

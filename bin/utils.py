@@ -118,6 +118,7 @@ PIPELINE_TO_BENCH = {
         "astrocyte": "Astrocyte",
         "chandelier.pvalb.GABAergic.cortical.interneuron": "Chandelier",
         "endothelial.cell": "Endothelial",
+        "brain.vascular.cell": "Vascular",
         "macrophage": "Immune",
         "microglial.cell": "Microglia",
         "oligodendrocyte.precursor.cell": "OPC",
