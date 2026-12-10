@@ -191,3 +191,8 @@ test_pseudo/
 *gz
 *tsv
 .github/
+
+# sample, donor and cell metadata: never commit (2026-12-09)
+gemma/metadata/**/*_sample_meta.tsv
+gemma/metadata/*_sample_meta.tsv
+subtype_vs_pooled/split_half/splits.tsv

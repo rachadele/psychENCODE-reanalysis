@@ -149,3 +149,7 @@ Merges at both levels: L2.3_IT, L4_IT, L5_IT, L6_IT, L6_IT_Car3 to the L2/3-6 IT
 ## Software environment
 
 Create the R env with `CONDA_CHANNEL_PRIORITY=strict conda env create -f envs/r-manuscript.yml` (conda-forge and bioconda only, R 4.3.3) or rebuild it exactly with `conda create -n r-manuscript --file envs/r-manuscript.lock.txt`; create the Python env with `conda env create -f envs/scanpyenv.yml`.
+
+## Sample metadata not in git
+
+Per-donor tables are not tracked: `gemma/metadata/<cohort>_sample_meta.tsv` and `subtype_vs_pooled/split_half/splits.tsv`. Build the sample tables from Gemma (`get_gemma_data.nf`) or from brainSCOPE `PEC2_sample_metadata.txt` (Emani et al. 2024) into `gemma/metadata/` under DATA_ROOT, then rerun `subtype_vs_pooled/split_half/make_splits.py` to recreate the splits.
