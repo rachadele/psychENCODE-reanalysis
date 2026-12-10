@@ -705,7 +705,8 @@ MERGED_STATS = {"log2FoldChange": ("spearman_log2FoldChange", "mean_rho_log2FC",
                 "t": ("spearman_stat", "mean_rho_t", "null_t", "_t")}
 
 
-def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2FoldChange", pooling_dir=None):
+def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2FoldChange", pooling_dir=None,
+                  subclass_map=None, fig4_inputs_out=None):
     """Figure 4 from the merged-author arm (DE_AGREEMENT_DECISIONS.md, 2026-11-09): author types the
     pipeline pools were summed into one pseudobulk per donor, 21 types each matching one pipeline label.
     Inputs, all under merged_dir (results_v2.1.2_limma/merged_author_2026-11-09):
@@ -719,14 +720,20 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
     rows are recomputed from the current comparison table with the same statistic (for log2FoldChange
     they must equal current_rho_ci). Writes fig4b_rho_ci_merged<suffix>.tsv and
     fig4_agreement_summary<suffix>.tsv (mean +- SD per pair: 21 merged types, 27 author types, class
-    level) to fig4_inputs/, and manifest_fig4<suffix>.json beside them."""
+    level) to fig4_inputs/ (or fig4_inputs_out), and manifest_fig4<suffix>.json beside them.
+    subclass_map: author -> pipeline subclass map that defines the merged types (default
+    assets/author_to_pipeline_map.subclass.json, or PSY_SUBCLASS_MAP). The 27-type rows take F1 and
+    cells per donor from celltype_summary.tsv beside current_rho_ci, so pointing current_rho_ci at a
+    27-type analysis run with de_agreement_vs_annotation.py --f1_label_map switches only their F1."""
     import json
     from utils import CONTRAST_DISPLAY, PIPELINE_TO_BENCH
     from de_agreement_vs_annotation import rho_ci_row
     import datetime, hashlib
     corr_col, mean_col, null_sub, suffix = MERGED_STATS[stat]
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    amap = json.load(open(os.path.join(root, "assets", "author_to_pipeline_map.subclass.json")))
+    subclass_map = subclass_map or os.environ.get("PSY_SUBCLASS_MAP") or \
+        os.path.join(root, "assets", "author_to_pipeline_map.subclass.json")
+    amap = json.load(open(subclass_map))
     members = {}
     for t_, lab in amap.items():
         members.setdefault(lab, []).append(t_)
@@ -768,7 +775,9 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
         num = [k for k in c27.columns if k not in ("label", "controlled_for")]
         assert np.allclose(cur[num].values.astype(float), c27[num].values.astype(float), atol=1e-5)
     fin = os.path.join(merged_dir, "fig4_inputs")
-    pd.concat([rho_ci, c27]).to_csv(os.path.join(fin, f"fig4b_rho_ci_merged{suffix}.tsv"), sep="\t",
+    fout = fig4_inputs_out or fin
+    os.makedirs(fout, exist_ok=True)
+    pd.concat([rho_ci, c27]).to_csv(os.path.join(fout, f"fig4b_rho_ci_merged{suffix}.tsv"), sep="\t",
                                     index=False, float_format="%.6g")
     cl = pd.read_csv(cls_corr, sep="\t")
     cl = cl[cl["contrast"].isin(CONTRAST_DISPLAY)]
@@ -778,7 +787,7 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
                           (f"{n27} author types", "subclass", n27, cc[corr_col]),
                           (f"{n27} author types", "class", cl["ct_author"].nunique(), cl[corr_col])]])
     summ.insert(0, "statistic", stat)
-    summ_path = os.path.join(fin, f"fig4_agreement_summary{suffix}.tsv")
+    summ_path = os.path.join(fout, f"fig4_agreement_summary{suffix}.tsv")
     summ.to_csv(summ_path, sep="\t", index=False, float_format="%.6g")
     pick = lambda d, s: d[d["label"].str.startswith(s)].iloc[0]
     groups = [("Cells per donor", [("27 author types", pick(c27, "Cells per donor")),
@@ -801,7 +810,7 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
     ins = [os.path.join(merged_dir, "comparison", "subclass", "average_corr", "combined_filtered_corr.tsv"),
            os.path.join(merged_dir, "de_agreement", "celltype_merged.tsv"),
            os.path.join(fin, "celltype_f1_cells_class_merged.tsv"), current_rho_ci, cur_corr, cls_corr, cur_sum,
-           os.path.join(root, "assets", "author_to_pipeline_map.subclass.json"),
+           subclass_map,
            os.path.join(nd, "pairs.tsv"), os.path.join(nd, "null_summary.tsv"),
            os.path.join(nd, "matched_effect_adjusted.tsv"), os.path.join(nd, "manifest.json"), PALETTE_TSV]
     if pooling_dir:  # panels D, E
@@ -813,8 +822,8 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
                                "pipeline-subclass DE; sc-annotation-pipeline 2.1.2 labels; limma-voom"),
                "script": rec(os.path.abspath(__file__)),
                "inputs": [rec(f) for f in ins],
-               "outputs": [rec(f) for f in (out_png, os.path.join(fin, f"fig4b_rho_ci_merged{suffix}.tsv"), summ_path)]},
-              open(os.path.join(fin, f"manifest_fig4{suffix}.json"), "w"), indent=1)
+               "outputs": [rec(f) for f in (out_png, os.path.join(fout, f"fig4b_rho_ci_merged{suffix}.tsv"), summ_path)]},
+              open(os.path.join(fout, f"manifest_fig4{suffix}.json"), "w"), indent=1)
     print(summ.round(4).to_string(index=False))
     return pd.concat([rho_ci, c27])
 
@@ -829,6 +838,11 @@ if __name__ == "__main__":
     ap.add_argument("--stat", choices=sorted(MERGED_STATS), default="log2FoldChange",
                     help="DE statistic correlated between author and pipeline DE (t = limma moderated t)")
     ap.add_argument("--pooling_dir", default=None, help="subtype_vs_pooled/ folder: adds panels D and E")
+    ap.add_argument("--subclass_map", default=None,
+                    help="author -> pipeline subclass map of the merged arm (default PSY_SUBCLASS_MAP or assets/)")
+    ap.add_argument("--fig4_inputs_out", default=None,
+                    help="write fig4b_rho_ci_merged, fig4_agreement_summary and manifest_fig4 here, not <merged_dir>/fig4_inputs")
     a = ap.parse_args()
-    print(merged_figure(a.merged_dir, a.current_rho_ci, a.out_png, a.qa_dir, a.stat, a.pooling_dir).round(4).to_string(index=False))
+    print(merged_figure(a.merged_dir, a.current_rho_ci, a.out_png, a.qa_dir, a.stat, a.pooling_dir,
+                        a.subclass_map, a.fig4_inputs_out).round(4).to_string(index=False))
 
