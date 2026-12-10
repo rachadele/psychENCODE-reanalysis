@@ -9,7 +9,7 @@ import pandas as pd
 ROOT = "/space/grp/rschwartz/rschwartz"
 REPO = f"{ROOT}/psychENCODE-reanalysis"
 OUT = os.environ.get("OUT", f"{REPO}/results_v2.2.0_limma_10cohort_2026-12")
-PADE = f"{ROOT}/psychENCODE-author-de-comparison"
+PADE = f"{ROOT}/psychENCODE-reanalysis/author_de_comparison"
 OLDR = f"{REPO}/results_v2.1.2_limma"
 RUNS = {
     "old_v212_8": dict(R=OLDR, M=f"{OLDR}/merged_author_2026-11-09", pool=f"{REPO}/subtype_vs_pooled",

@@ -3,7 +3,7 @@
 import datetime, glob, hashlib, json, subprocess
 REPO = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis"
 R = f"{REPO}/results_v2.1.2_limma"
-O = "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/results_v2.1.2_limma"
+O = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/author_de_comparison/results_v2.1.2_limma"
 sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
 prev = json.load(open(f"{REPO}/results_v2.1.2/manifest/manifest.json"))
 git = lambda *a: subprocess.check_output(["git", "-C", REPO, *a], text=True).strip()

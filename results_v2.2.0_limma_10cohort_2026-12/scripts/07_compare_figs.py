@@ -16,7 +16,7 @@ PAIRS = {
         f"{ROOT}/psychENCODE-reanalysis/results_v2.1.2_limma/merged_author_2026-11-09/de_agreement/fig_de_agreement_subclass_merged_t.png",
         f"{OUT}/de_10cohort/figures/fig4_de_agreement_spearman_t.png"),
     "figS10_published_vs_pipeline_subclass_t": (
-        f"{ROOT}/psychENCODE-author-de-comparison/results_v2.1.2_limma/limma_voom_pipeline_v2.1.2_subclass/heatmap_spearman_signed_wald.png",
+        f"{ROOT}/psychENCODE-reanalysis/author_de_comparison/results_v2.1.2_limma/limma_voom_pipeline_v2.1.2_subclass/heatmap_spearman_signed_wald.png",
         f"{OUT}/de_10cohort/figures/figS10_published_vs_pipeline_subclass_t.png"),
 }
 TITLES = ("Old: pipeline v2.1.2, 8 cohorts", "New: pipeline v2.2.0, 10 cohorts")

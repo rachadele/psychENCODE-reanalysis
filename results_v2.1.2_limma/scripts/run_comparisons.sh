@@ -7,7 +7,7 @@
 set -euo pipefail
 REPO=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis
 R=$REPO/results_v2.1.2_limma
-T=/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison
+T=/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/author_de_comparison
 O=$T/results_v2.1.2_limma
 PY=/home/rschwartz/anaconda3/envs/scanpyenv/bin/python
 export PYTHONNOUSERSITE=1
