@@ -706,7 +706,7 @@ MERGED_STATS = {"log2FoldChange": ("spearman_log2FoldChange", "mean_rho_log2FC",
 
 
 def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2FoldChange", pooling_dir=None,
-                  subclass_map=None, fig4_inputs_out=None):
+                  subclass_map=None, fig4_inputs_out=None, current_corr=None):
     """Figure 4 from the merged-author arm (DE_AGREEMENT_DECISIONS.md, 2026-11-09): author types the
     pipeline pools were summed into one pseudobulk per donor, 21 types each matching one pipeline label.
     Inputs, all under merged_dir (results_v2.1.2_limma/merged_author_2026-11-09):
@@ -724,7 +724,10 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
     subclass_map: author -> pipeline subclass map that defines the merged types (default
     assets/author_to_pipeline_map.subclass.json, or PSY_SUBCLASS_MAP). The 27-type rows take F1 and
     cells per donor from celltype_summary.tsv beside current_rho_ci, so pointing current_rho_ci at a
-    27-type analysis run with de_agreement_vs_annotation.py --f1_label_map switches only their F1."""
+    27-type analysis run with de_agreement_vs_annotation.py --f1_label_map switches only their F1.
+    current_corr: combined_filtered_corr.tsv the 27-type agreement comes from (default: the subclass
+    comparison of the run that holds merged_dir), so the 27 types can use another pipeline DE (e.g. the
+    plain subclass run) while the merged types keep theirs."""
     import json
     from utils import CONTRAST_DISPLAY, PIPELINE_TO_BENCH
     from de_agreement_vs_annotation import rho_ci_row
@@ -757,7 +760,8 @@ def merged_figure(merged_dir, current_rho_ci, out_png, qa_dir=None, stat="log2Fo
     assert np.allclose(tab.set_index("ct_author")["mean_rho"], pivot.mean().reindex(tab["ct_author"]).values)
     # 27 author types without merging, same statistic: per-type mean over the eight contrasts
     rdir = os.path.dirname(os.path.dirname(os.path.abspath(merged_dir)) + "/")
-    cur_corr = os.path.join(rdir, "comparison", "subclass", "average_corr", "combined", "combined_filtered_corr.tsv")
+    cur_corr = current_corr or os.path.join(rdir, "comparison", "subclass", "average_corr", "combined",
+                                            "combined_filtered_corr.tsv")
     cls_corr = os.path.join(rdir, "comparison", "class", "average_corr", "combined", "combined_filtered_corr.tsv")
     cur_sum = os.path.join(os.path.dirname(os.path.abspath(current_rho_ci)), "celltype_summary.tsv")
     cc = pd.read_csv(cur_corr, sep="\t")
@@ -842,7 +846,9 @@ if __name__ == "__main__":
                     help="author -> pipeline subclass map of the merged arm (default PSY_SUBCLASS_MAP or assets/)")
     ap.add_argument("--fig4_inputs_out", default=None,
                     help="write fig4b_rho_ci_merged, fig4_agreement_summary and manifest_fig4 here, not <merged_dir>/fig4_inputs")
+    ap.add_argument("--current_corr", default=None,
+                    help="27-type combined_filtered_corr.tsv (default: subclass comparison of the merged_dir run)")
     a = ap.parse_args()
     print(merged_figure(a.merged_dir, a.current_rho_ci, a.out_png, a.qa_dir, a.stat, a.pooling_dir,
-                        a.subclass_map, a.fig4_inputs_out).round(4).to_string(index=False))
+                        a.subclass_map, a.fig4_inputs_out, a.current_corr).round(4).to_string(index=False))
 
