@@ -11,7 +11,7 @@
 # Run in tmux session psy220_ucla. Polls every 5 min; gives up after 72 h.
 source "$(dirname "$0")/config.sh"
 L=$OUT/logs; mkdir -p $L; C=UCLA-ASD; SUB=qc_drop1203497
-O_ROOT=$ROOT/psychENCODE-author-de-comparison/results_v2.2.0_limma_10cohort_2026-12
+O_ROOT=$ROOT/psychENCODE-reanalysis/author_de_comparison/results_v2.2.0_limma_10cohort_2026-12
 PROV=$OUT/provisional_pooled_scrublet
 note() { echo "$1 $(date -Is)" | tee -a $L/ucla_rerun.log; }
 run_done() { grep -q "^EXIT=" $L/run_all.out 2>/dev/null; }   # psy220_de writes EXIT=<rc> when run_all.sh ends

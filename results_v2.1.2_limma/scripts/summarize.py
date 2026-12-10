@@ -5,7 +5,7 @@ contrasts, as average_corr.py does for results_v2.1.2/comparison."""
 import glob, json, os
 import pandas as pd
 R = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_v2.1.2_limma"
-O = "/space/grp/rschwartz/rschwartz/psychENCODE-author-de-comparison/results_v2.1.2_limma"
+O = "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/author_de_comparison/results_v2.1.2_limma"
 out = {}
 la = pd.concat([pd.read_csv(f, sep="\t") for f in sorted(glob.glob(f"{R}/comparison/label_arms_*.tsv"))])
 la = la[(la.status == "ok") & ~la.contrast.str.match(r"Intercept|PMI|X1000G_ancestry")]

@@ -13,3 +13,7 @@ CLAUDE.md
 # symlink trees to our DE results (absolute paths, machine specific)
 our_results_linked/
 __pycache__/
+
+# Untracked run outputs moved here 2026-12-09 from psychENCODE-author-de-comparison
+results_v2.2.0_limma_10cohort_2026-12/
+results_subclassvasc_limma_10cohort_2026-12-09/
