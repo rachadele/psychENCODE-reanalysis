@@ -1,0 +1,82 @@
+diff -ru -x patches.diff -x patches_subclassvasc.diff -x __pycache__ /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/bph/de_permutation_null/de_permutation_null.py ./bph/de_permutation_null/de_permutation_null.py
+--- /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/bph/de_permutation_null/de_permutation_null.py	2026-12-09 13:13:14.217362705 -0700
++++ ./bph/de_permutation_null/de_permutation_null.py	2026-12-13 19:01:47.875032802 -0700
+@@ -114,8 +114,8 @@
+ 
+ # ---------- author-label vs pipeline-label DE ----------
+ def label_tables():
+-    amap = json.load(open("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/assets/author_to_pipeline_map.subclass.json"))
+-    INPUTS.add("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/assets/author_to_pipeline_map.subclass.json")
++    amap = json.load(open("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvascleuk_limma_10cohort_2026-12-13/assets/author_to_pipeline_map.subclass.json"))
++    INPUTS.add("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvascleuk_limma_10cohort_2026-12-13/assets/author_to_pipeline_map.subclass.json")
+     adir = f"{R}/author_submitted_true/subclass/limma_voom/gemma"
+     pdir = f"{R}/author_submitted_false/subclass/limma_voom/gemma"
+     out = {}
+diff -ru -x patches.diff -x patches_subclassvasc.diff -x __pycache__ /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/pade/bin/figure_style.py ./pade/bin/figure_style.py
+--- /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/pade/bin/figure_style.py	2026-12-09 13:13:14.224363148 -0700
++++ ./pade/bin/figure_style.py	2026-12-13 19:01:47.900034382 -0700
+@@ -56,7 +56,7 @@
+     "near.projecting.glutamatergic.cortical.neuron": "L5/6 NP",
+     "corticothalamic.projecting.glutamatergic.cortical.neuron": "L6 CT",
+     "L6b.glutamatergic.cortical.neuron": "L6b", "endothelial.cell": "Endothelial",
+-    "pericyte": "Pericyte", "brain.vascular.cell": "Vascular", "smooth.muscle.cell": "SMC", "vascular.leptomeningeal.cell": "VLMC",
++    "pericyte": "Pericyte", "brain.vascular.cell": "Vascular", "leukocyte": "Leukocyte", "smooth.muscle.cell": "SMC", "vascular.leptomeningeal.cell": "VLMC",
+ }
+ 
+ 
+@@ -77,7 +77,7 @@
+ 
+ 
+ _CLASS_OF = _load("author_to_pipeline_map.class.json", _CLASS_LABEL)
+-_SUBCLASS_OF = _load("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/assets/author_to_pipeline_map.subclass.json", _SUBCLASS_LABEL)
++_SUBCLASS_OF = _load("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvascleuk_limma_10cohort_2026-12-13/assets/author_to_pipeline_map.subclass.json", _SUBCLASS_LABEL)
+ 
+ 
+ def cell_class(ct):
+diff -ru -x patches.diff -x patches_subclassvasc.diff -x __pycache__ /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/assets/author_to_pipeline_map.subclass.json ./rea/assets/author_to_pipeline_map.subclass.json
+--- /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/assets/author_to_pipeline_map.subclass.json	2026-12-09 13:13:14.029350815 -0700
++++ ./rea/assets/author_to_pipeline_map.subclass.json	2026-12-13 19:01:47.840030589 -0700
+@@ -2,7 +2,7 @@
+  "Astro": "astrocyte",
+  "Chandelier": "chandelier.pvalb.GABAergic.cortical.interneuron",
+  "Endo": "brain.vascular.cell",
+- "Immune": "macrophage",
++ "Immune": "leukocyte",
+  "L2.3_IT": "L2.3.6.intratelencephalic.projecting.glutamatergic.neuron",
+  "L4_IT": "L2.3.6.intratelencephalic.projecting.glutamatergic.neuron",
+  "L5.6_NP": "near.projecting.glutamatergic.cortical.neuron",
+diff -ru -x patches.diff -x patches_subclassvasc.diff -x __pycache__ /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/bin/merged_author_fig4_inputs.py ./rea/bin/merged_author_fig4_inputs.py
+--- /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/bin/merged_author_fig4_inputs.py	2026-12-09 13:13:14.210362262 -0700
++++ ./rea/bin/merged_author_fig4_inputs.py	2026-12-13 19:01:47.880033118 -0700
+@@ -27,17 +27,17 @@
+ META = os.environ.get("PSY_META", f"{REPO}/gemma/metadata")
+ NULL_REPO = os.environ.get("PSY_NULL_REPO", "/space/grp/rschwartz/rschwartz/benchmark-post-hoc/de_permutation_null")
+ D = f"{S}/fig4_inputs"
+-sys.path.insert(0, "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/bin")
++sys.path.insert(0, "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvascleuk_limma_10cohort_2026-12-13/code/rea/bin")
+ 
+ from de_agreement_vs_annotation import de_donor_table  # noqa: E402
+ 
+-SUBMAP = json.load(open("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/assets/author_to_pipeline_map.subclass.json"))
++SUBMAP = json.load(open("/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvascleuk_limma_10cohort_2026-12-13/assets/author_to_pipeline_map.subclass.json"))
+ CLASSMAP = json.load(open(f"{REPO}/assets/author_to_pipeline_map.class.json"))
+ MEMBERS = {}
+ for t, lab in SUBMAP.items():
+     MEMBERS.setdefault(lab, []).append(t)
+ MERGED_CC = f"{S}/pseudobulks/author_merged/ct_pseudobulks/cell_counts.tsv"
+-sys.path.insert(0, "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/bin")
++sys.path.insert(0, "/space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvascleuk_limma_10cohort_2026-12-13/code/rea/bin")
+ from cohort_paths import cohort_paths  # noqa: E402
+ COHORTS = cohort_paths("/space/grp/rschwartz/rschwartz/get_gemma_data.nf/psychencode.txt_author_false_process_samples_false/h5ad",
+                        f"{REPO}/results_v2.1.2/annotation", open(f"{REPO}/shortnames.txt").read().split())
+diff -ru -x patches.diff -x patches_subclassvasc.diff -x __pycache__ /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/bin/utils.py ./rea/bin/utils.py
+--- /space/grp/rschwartz/rschwartz/psychENCODE-reanalysis/results_subclassvasc_limma_10cohort_2026-12-09/code/rea/bin/utils.py	2026-12-09 13:13:32.282505149 -0700
++++ ./rea/bin/utils.py	2026-12-13 19:01:47.890033750 -0700
+@@ -120,6 +120,7 @@
+         "endothelial.cell": "Endothelial",
+         "brain.vascular.cell": "Vascular",
+         "macrophage": "Immune",
++        "leukocyte": "Immune",
+         "microglial.cell": "Microglia",
+         "oligodendrocyte.precursor.cell": "OPC",
+         "oligodendrocyte": "Oligodendrocyte",
