@@ -203,3 +203,20 @@ scd_*.json
 .claude/
 docs/gemma_state_*_220_2026-12.json
 docs/pipeline_220_rerun_2026-12_gemma_before/
+
+# release prep (2026-12-15): run outputs and per-sample or per-donor human tables
+.nfs*
+logs/
+.nextflow.log*
+*_pseudobulk_matrix*
+*pseudobulk*.tsv*
+*_aggregated*.tsv*
+*expmat*
+ct_pseudobulks/
+experiment_pseudobulks/
+pseudobulks/
+*sample_meta*
+*per_sample*
+*by_sample*
+*donor_meta*
+*cell_meta*
