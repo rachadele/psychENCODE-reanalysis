@@ -152,4 +152,12 @@ Create the R env with `CONDA_CHANNEL_PRIORITY=strict conda env create -f envs/r-
 
 ## Sample metadata not in git
 
-Per-donor tables are not tracked: `gemma/metadata/<cohort>_sample_meta.tsv` and `subtype_vs_pooled/split_half/splits.tsv`. Build the sample tables from Gemma (`get_gemma_data.nf`) or from brainSCOPE `PEC2_sample_metadata.txt` (Emani et al. 2024) into `gemma/metadata/` under DATA_ROOT, then rerun `subtype_vs_pooled/split_half/make_splits.py` to recreate the splits.
+Per-donor tables are not tracked: `gemma/metadata/<cohort>_sample_meta.tsv` and `subtype_vs_pooled/split_half/splits.tsv`. Build the sample tables from Gemma with get_gemma_data.nf (https://github.com/rachadele/get_gemma_data.nf, `bin/get_gemma_meta.py`; METADATA.md in the Zenodo data record https://doi.org/10.5281/zenodo.25254640 gives the steps, and the record holds a copy for the cohorts Gemma shows anonymously) into `gemma/metadata/` under DATA_ROOT, then rerun `subtype_vs_pooled/split_half/make_splits.py` to recreate the splits.
+
+## Figures 4 and S10
+
+The producers that drew Figures 4 and S10 are snapshots under `results_subclassvascleuk_limma_10cohort_2026-12-13/code/` (`rea_fig4sigoverlap`, `pade_figS10sigoverlap`), run by `scripts/07_fig4_sig_overlap.sh` and `scripts/08_figS10_sig_overlap.sh` in the same folder. Their input tables are in the Zenodo data record (REPRODUCE.md there).
+
+## License and citation
+
+Code is under the MIT license (LICENSE). Each GitHub release is archived on Zenodo with a DOI; cite the release you used and the manuscript "Large-scale reference-guided cell type re-annotation of single-cell brain data" (Schwartz, Poirier-Morency and Pavlidis). The PsychENCODE data are open through Gemma (https://gemma.msl.ubc.ca). The annotation pipeline is PavlidisLab/sc-annotation-pipeline v2.2.0 (Apache-2.0), a separate repository.
